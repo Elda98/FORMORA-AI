@@ -84,6 +84,86 @@ so a second exercise is an additive change later, not a refactor.
 
 ---
 
+## 2026-08-19 — D006: Python virtual environment on D:, never install into the global/system Python
+
+**Decision:** Created `.venv` inside `D:\FORMORA AI` for all project Python
+dependencies. All `pip install` commands for this project target that venv.
+
+**Why:** Attempting to `pip install ultralytics pandas matplotlib` into the
+global Python (installed on `C:`) failed with `OSError: [Errno 28] No space
+left on device` — `C:` was reported at 0 bytes free (120GB/120GB used).
+Confirmed with the user before acting (see conversation) rather than
+deleting anything on `C:` to free space. A venv on `D:` (541GB free)
+sidesteps the problem entirely without touching the user's system drive.
+
+**Consequence:** Ultralytics' own settings (`weights_dir`, `datasets_dir`,
+`runs_dir`, normally under the user's `AppData` on `C:`) were also
+explicitly redirected to `D:\FORMORA AI\...` paths to prevent the same
+failure recurring the first time a model/dataset download is triggered. Its
+tiny `settings.json` itself still lives under `C:\Users\...\AppData\Roaming`
+(a few bytes — the only thing that still touches `C:`, and unavoidable
+since Ultralytics hard-codes that location for the settings file itself).
+
+---
+
+## 2026-08-19 — D007: yolo26n-pose as the Phase 1 baseline pose model
+
+**Decision:** Use Ultralytics' official pretrained `yolo26n-pose.pt` as the
+pose model for Phase 1 (and as the transfer-learning base for later custom
+training), rather than an older generation (e.g. YOLOv8-pose, YOLO11-pose)
+or a larger size variant.
+
+**Why:** Inspecting the installed Ultralytics version (8.4.122) showed
+YOLO26 is the newest bundled model generation (`ultralytics/cfg/models/26/`).
+Its `n` (nano) scale is the smallest official pose variant (~3.68M
+parameters as loaded, 10.7 GFLOPs at config), appropriate for the CPU-only
+constraint (D001). Keypoint layout is COCO-17 `[17, 3]` (x, y, visibility),
+verified directly against the `kpt_names` block of the Ultralytics-bundled
+`coco-pose.yaml` rather than assumed from memory.
+
+**Consequence:** If Phase 1/2 CPU performance or accuracy proves
+insufficient, the next size up (`yolo26s-pose`) is a documented, easy
+substitution — the model is fully config-driven via `PoseConfig.model_path`
+(`cv_engine/formora_cv/config/settings.py`), not hard-coded elsewhere.
+
+---
+
+## 2026-08-19 — D008: ByteTrack (not BoT-SORT) for video tracking, `largest_bbox` for primary-person selection
+
+**Decision:** Use Ultralytics' bundled `bytetrack.yaml` tracker config for
+video tracking, called via `model.track(..., persist=True)` once per
+OpenCV-read frame. For selecting which detected person is the "primary"
+subject when multiple people appear in frame, default to
+`largest_bbox` (the person with the largest bounding-box area).
+
+**Why (tracker):** ByteTrack is motion-only (IoU + Kalman-filter based) and
+does not load/run an appearance re-identification model, making it
+noticeably cheaper on CPU than BoT-SORT (which can optionally use a ReID
+model). For a single-user home-workout use case this tradeoff is
+appropriate — global appearance re-identification across long occlusions
+isn't a core requirement yet.
+
+**Why (primary-person selection):** FORMORA's MVP analyzes one user
+filming themselves; that person is expected to be the largest, closest-to-
+camera subject in frame, which is a more robust heuristic than raw
+detection confidence (confidence can be high for a small, clear background
+person too). Configurable to `highest_confidence` via `PoseConfig` if this
+assumption doesn't hold for a given setup — see
+`cv_engine/formora_cv/inference/keypoints.py::select_primary_person`.
+
+**Consequence (observed, Phase 1):** On the primary Phase 1 test video
+(`squat_demo_proper_form.webm`), ByteTrack assigned 9 different track IDs
+to the primary subject over 1,579 processed frames (254 of which had zero
+detections — the clip's framing is inconsistent, often cropping to
+feet/legs only). On a cleaner clip (`squat_kettlebell_goblet.webm`, 576
+frames), tracking was perfectly stable (1 track ID for the entire clip).
+This is documented honestly in `docs/PHASE_01_RESULTS.md` rather than
+hidden — real tracking quality depends heavily on framing/occlusion, and
+this is useful signal for selecting/recording better evaluation footage in
+later phases.
+
+---
+
 ## Deferred decisions (explicitly NOT made yet)
 
 These are intentionally left open until the relevant phase, and must not be

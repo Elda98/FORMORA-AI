@@ -1,8 +1,9 @@
 # FORMORA AI — Capstone Rubric Mapping
 
-Status: Phase 0 (foundation). No deliverables below are complete yet — this
-document defines HOW each will be satisfied and what evidence will prove it,
-so later phases have a fixed target and nothing gets neglected.
+Status: Phase 1 complete (pose inference + video tracking foundation). This
+document defines HOW each deliverable will be satisfied and what evidence
+proves it. See status notes inline and the summary table at the end for
+current per-deliverable progress — most work is still ahead.
 Last updated: 2026-08-19
 
 Rubric total: 100 points across 6 categories.
@@ -10,6 +11,11 @@ Rubric total: 100 points across 6 categories.
 ---
 
 ## 1. Core Vision Tasks & Inference — 25 points
+
+**Status: substantially satisfied (Phase 1).** Real `yolo26n-pose` inference
+verified on 4 real images + 2 real videos (1,579 + 576 frames), CPU-only,
+with captured timing and honest failure-mode notes. See
+`docs/PHASE_01_RESULTS.md` and `evidence/phase_01_pose/`.
 
 **Requirement:** Real Ultralytics inference; at least one task beyond plain
 object detection.
@@ -38,6 +44,15 @@ at least several real human images.
 ---
 
 ## 2. Real-World Solution & Video Analytics — 25 points
+
+**Status: foundation only (Phase 1) — NOT the full 25 points yet.** Real
+video processing + Ultralytics ByteTrack tracking is proven (2 real videos,
+annotated outputs, track-ID continuity analysis — see
+`docs/PHASE_01_RESULTS.md` §5-6). What's still missing for the full
+deliverable: squat state-machine, rep counting, and analytics on top of the
+tracked keypoints (later phases per `docs/DEVELOPMENT_PLAN.md`). Do not
+treat this deliverable as complete until that movement-analytics layer
+exists and is evidenced.
 
 **Requirement:** Real video/image-stream processing; tracking or an
 Ultralytics analytics solution.
@@ -189,11 +204,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (Phase 0) |
+| # | Deliverable | Points | Status (after Phase 1) |
 |---|---|---|---|
-| 1 | Core Vision Tasks & Inference | 25 | Not started — architecture defined |
-| 2 | Real-World Solution & Video Analytics | 25 | Not started — architecture defined |
+| 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
+| 2 | Real-World Solution & Video Analytics | 25 | **Foundation only** — real video+tracking proven; rep-count/analytics layer still needed |
 | 3 | Model Evaluation | 25 | Not started — approach defined |
-| 4 | Custom Data & Training | 15 | Not started — dataset research in progress |
+| 4 | Custom Data & Training | 15 | Not started — dataset candidates re-verified, still need manual license/format check before download |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
-| 6 | Documentation & Evidence | 5 | In progress (this document is part of it) |
+| 6 | Documentation & Evidence | 5 | In progress — Phase 0 + Phase 1 docs and evidence complete |

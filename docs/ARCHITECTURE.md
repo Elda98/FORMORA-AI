@@ -1,7 +1,11 @@
 # FORMORA AI — System Architecture
 
-Status: Phase 0 (foundation). No application code has been implemented yet.
-Last updated: 2026-08-19
+Status: Phase 1 complete. `cv_engine/formora_cv/inference/` and
+`cv_engine/formora_cv/tracking/` (§3.1-3.2 below) are implemented, tested,
+and verified against real data — see `docs/PHASE_01_RESULTS.md`. `geometry/`,
+`exercises/squat/`, `session/`, `backend/`, and `frontend/` remain
+unimplemented as originally designed below.
+Last updated: 2026-08-19 (Phase 1)
 
 ## 1. Purpose
 

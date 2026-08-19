@@ -1,7 +1,12 @@
 # FORMORA AI — Project Blueprint
 
 **Tagline:** Your Form. Your Progress. Your Coach.
-Status: Phase 0 (foundation). Last updated: 2026-08-19.
+Status: Phase 1 complete (pose inference + video tracking foundation). The
+environment audit in §3 below is Phase 0 data and is now superseded in
+places by `docs/PHASE_01_RESULTS.md` (e.g., the C: drive space issue and
+its venv-on-D: fix, and confirmed working package versions) — kept here
+unmodified as a historical record, cross-referenced rather than rewritten.
+Last updated: 2026-08-19 (Phase 1).
 
 ## 1. Mission
 

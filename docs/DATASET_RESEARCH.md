@@ -8,7 +8,28 @@ must be manually opened and confirmed (license text, image count, keypoint
 schema) before any download or training happens, per the project rule
 "do not download or train on a dataset until license and format are
 checked."
-Last updated: 2026-08-19
+Last updated: 2026-08-19 (re-verification pass added in Phase 1, same date)
+
+## Phase 1 re-verification note (2026-08-19)
+
+Before Phase 1 concluded, Exercise-Pose and SquatDetect (the two leading
+Roboflow candidates below) were re-checked to see if anything had changed
+since the original Phase 0 research pass, per the project rule to
+re-verify before any download. **No download occurred in Phase 1 — this
+was a re-verification checkpoint only, not a decision to use these
+datasets** (Phase 1 does not require training data at all).
+
+Result: Roboflow Universe still returns HTTP 403 to automated fetch for
+both project pages (confirmed again, same failure mode as before — bot
+protection at the HTTP layer, not a CAPTCHA or JS-rendering gap). Fresh
+search snippets reproduced the same figures as the original pass (602 /
+194 images, CC BY 4.0) rather than providing independent new confirmation
+— so this counts as **"could not independently verify beyond prior
+snippet-sourced findings,"** not as fresh confirmation. Keypoint schema
+(COCO-17 vs. a custom Roboflow skeleton) and train/valid/test split remain
+fully unverified for both datasets. **Both still require a manual, logged-in
+visit to the Roboflow page before any download**, unchanged from the
+original recommendation below.
 
 ## Method note
 

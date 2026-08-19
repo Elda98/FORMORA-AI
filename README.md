@@ -13,13 +13,15 @@ exercise in the MVP is the **Squat**.
 
 ## Project status
 
-**Phase 0 — Foundation.** Environment audited, architecture and
-documentation established, repository structured, Git initialized. No
-application code has been written yet, no model has been trained, and no
-metrics or results in this repository are real until a later phase produces
-them. See `docs/DEVELOPMENT_PLAN.md` for the full phase plan and
-`docs/EVIDENCE_MATRIX.md` for what's actually been proven so far (currently:
-nothing beyond this documentation and environment audit).
+**Phase 1 — CV Foundation (pose inference + video tracking) complete.**
+Phase 0 (foundation/docs) is done. Phase 1 proved real Ultralytics YOLO Pose
+inference and tracking work end-to-end on real squat images/video, CPU-only,
+in this environment — see `docs/PHASE_01_RESULTS.md` for the full write-up
+and `evidence/phase_01_pose/` for captured proof (executed notebooks,
+annotated images/videos, timing data). No model has been trained yet
+(that's Phase 5), and no rep counting / form scoring / feedback exists yet
+(later phases). See `docs/DEVELOPMENT_PLAN.md` for the full phase plan and
+`docs/EVIDENCE_MATRIX.md` for what's proven vs. still planned.
 
 ## Why this project exists
 
@@ -42,16 +44,21 @@ what FORMORA AI implements, and how each is evidenced.
 | [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) | Phase-by-phase plan and acceptance criteria |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Log of technical decisions and rationale |
 | [`docs/EVIDENCE_MATRIX.md`](docs/EVIDENCE_MATRIX.md) | What's proven vs. planned, per rubric deliverable |
+| [`docs/PHASE_01_RESULTS.md`](docs/PHASE_01_RESULTS.md) | Phase 1 pose inference + tracking results, model choice, CPU performance, limitations |
 
 ## Repository structure
 
 ```
-backend/        FastAPI application (thin HTTP layer over cv_engine)
+backend/        FastAPI application (thin HTTP layer over cv_engine) — not yet implemented
 cv_engine/       formora_cv — the CV pipeline package (inference, tracking,
-                 geometry, exercises/squat, session, config)
+                 geometry, exercises/squat, session, config). Installable via
+                 `pip install -e ./cv_engine`. Has its own tests/ (pytest).
 frontend/        Next.js product UI (not yet implemented)
 notebooks/       Executed, evidence-producing notebooks per capstone phase
-data/            Local video assets (raw/processed/demo/evaluation) — gitignored
+                 (01_pose_inference, 02_video_pose_tracking done)
+data/            Local media — images/raw, media/raw (source clips),
+                 media/processed (annotated outputs); metadata subfolders are
+                 tracked in Git, raw/processed binaries are gitignored
 datasets/        Downloaded third-party training datasets — gitignored
 models/          Model weights (pretrained/trained/exports) — gitignored
 scripts/         Standalone CLI scripts wrapping cv_engine for ops tasks
@@ -61,7 +68,7 @@ docs/            Project documentation (see table above)
 
 See `docs/ARCHITECTURE.md` §3 for what belongs in each subfolder and why.
 
-## Environment (as audited 2026-08-19)
+## Environment (as audited 2026-08-19, updated Phase 1)
 
 - OS: Windows 10 Home, build 19045, x64
 - Python 3.14.4, pip 26.0.1
@@ -70,10 +77,13 @@ See `docs/ARCHITECTURE.md` §3 for what belongs in each subfolder and why.
 - FFmpeg 8.1.1 (full build)
 - GPU: Intel Iris Xe (integrated) — **no NVIDIA GPU / no CUDA**; all
   CV/ML work targets CPU (see `docs/DECISIONS.md` D001)
-- Already installed: `torch==2.12.0+cpu`, `torchvision==0.27.0+cpu`,
-  `opencv-python-headless==4.13.0.92`, `numpy==2.4.4`, `fastapi==0.136.3`,
-  `pydantic==2.13.4`
-- Not yet installed: `ultralytics`, `pandas`, `matplotlib` (added in Phase 1)
+- **C: drive is full (0 bytes free)** — all project dependencies and the
+  Python virtual environment live on `D:` instead (see `docs/DECISIONS.md`
+  D006). Do not `pip install` into the global/system Python; use `.venv`.
+- Verified working (Phase 1): `torch==2.12.0+cpu`, `torchvision==0.27.0+cpu`,
+  `opencv-python-headless==5.0.0`, `numpy==2.5.2`, `pandas==3.0.5`,
+  `matplotlib==3.11.1`, `ultralytics==8.4.122` — see
+  `docs/PHASE_01_RESULTS.md` for the full verification log.
 
 ## Setup
 
@@ -84,11 +94,25 @@ git config user.email "<your email>"
 
 # Environment variables
 cp .env.example .env   # then edit values as needed
+
+# Python environment — MUST be a venv on D:, not the global interpreter
+# (see "C: drive is full" note above)
+python -m venv .venv
+./.venv/Scripts/pip install torch==2.12.0 torchvision==0.27.0 --index-url https://download.pytorch.org/whl/cpu
+./.venv/Scripts/pip install -r requirements.txt
+./.venv/Scripts/pip install -r requirements-dev.txt   # only needed to run notebooks/tests
+
+# Run tests
+./.venv/Scripts/python -m pytest cv_engine/tests -v
+
+# Execute a notebook (mirrors how Phase 1 notebooks were produced)
+./.venv/Scripts/python -m ipykernel install --user --name formora-cv --display-name "FORMORA CV (venv)"
+./.venv/Scripts/python -m nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.kernel_name=formora-cv notebooks/01_pose_inference.ipynb
 ```
 
-Python/Node dependency installation instructions will be added when Phase 1
-introduces `requirements.txt` / `package.json` — none exist yet because no
-application code has been written.
+Node/frontend dependency instructions will be added when the frontend phase
+begins — no `package.json` exists yet.
 
 ## Development rules
 
