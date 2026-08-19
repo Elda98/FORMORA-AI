@@ -1,9 +1,10 @@
 # FORMORA AI — Capstone Rubric Mapping
 
-Status: Phase 1 complete (pose inference + video tracking foundation). This
-document defines HOW each deliverable will be satisfied and what evidence
-proves it. See status notes inline and the summary table at the end for
-current per-deliverable progress — most work is still ahead.
+Status: Phase 2 complete (pose inference + video tracking + squat
+geometry/movement analytics/rep counting). This document defines HOW each
+deliverable will be satisfied and what evidence proves it. See status notes
+inline and the summary table at the end for current per-deliverable
+progress — most work is still ahead.
 Last updated: 2026-08-19
 
 Rubric total: 100 points across 6 categories.
@@ -45,14 +46,19 @@ at least several real human images.
 
 ## 2. Real-World Solution & Video Analytics — 25 points
 
-**Status: foundation only (Phase 1) — NOT the full 25 points yet.** Real
-video processing + Ultralytics ByteTrack tracking is proven (2 real videos,
-annotated outputs, track-ID continuity analysis — see
-`docs/PHASE_01_RESULTS.md` §5-6). What's still missing for the full
-deliverable: squat state-machine, rep counting, and analytics on top of the
-tracked keypoints (later phases per `docs/DEVELOPMENT_PLAN.md`). Do not
-treat this deliverable as complete until that movement-analytics layer
-exists and is evidenced.
+**Status: substantially satisfied (Phase 2) — still not formally claimed
+complete.** Real video processing + Ultralytics ByteTrack tracking (Phase
+1) plus real squat movement analytics on top of it (Phase 2): geometry
+signals, a calibrated state machine, and a repetition counter achieving
+100% exact-match accuracy against manually verified ground truth on a
+2-video evaluation set (see `docs/PHASE_02_RESULTS.md` §7). What's still
+open before calling this deliverable fully complete: evaluation breadth
+(2 videos, same creator/style, is a real but narrow evidence base — see
+`docs/PHASE_02_RESULTS.md` §11 Known limitations) and the form-analysis
+layer is explicitly NOT part of this deliverable's scope (see Phase 2's
+form-analysis boundary, `docs/DECISIONS.md` D014) — this deliverable is
+about analytics/tracking, which is now real and evidenced, not about form
+quality judgment.
 
 **Requirement:** Real video/image-stream processing; tracking or an
 Ultralytics analytics solution.
@@ -204,11 +210,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 1) |
+| # | Deliverable | Points | Status (after Phase 2) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
-| 2 | Real-World Solution & Video Analytics | 25 | **Foundation only** — real video+tracking proven; rep-count/analytics layer still needed |
+| 2 | Real-World Solution & Video Analytics | 25 | **Substantially satisfied** — real video+tracking+movement analytics+rep counting proven (100% exact-match on 2-video eval set); evaluation breadth is a documented limitation |
 | 3 | Model Evaluation | 25 | Not started — approach defined |
 | 4 | Custom Data & Training | 15 | Not started — dataset candidates re-verified, still need manual license/format check before download |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
-| 6 | Documentation & Evidence | 5 | In progress — Phase 0 + Phase 1 docs and evidence complete |
+| 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2 docs and evidence complete |

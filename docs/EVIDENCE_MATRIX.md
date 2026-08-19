@@ -1,30 +1,34 @@
 # FORMORA AI — Evidence Matrix
 
-Status: Phase 1 (pose inference + video tracking) evidence captured.
-Last updated: 2026-08-19
+Status: Phase 2 (squat geometry, movement state machine, rep counting)
+evidence captured. Last updated: 2026-08-19
 
 Every row must eventually point to a real, inspectable artifact — not a
 claim in this table. This table is updated as each phase completes; rows
 are never marked satisfied without a real artifact path filled in.
 
-**Numbering note:** the user's actual Phase 1 instructions bundled pose
-inference AND video tracking into one phase, evidenced together under
-`evidence/phase_01_pose/`. The original `DEVELOPMENT_PLAN.md` had these as
-separate phases (2 and 3) — that plan's numbering is superseded by how
-Phase 1 was actually scoped and executed; the folder names below stay as
-originally created but their capstone-deliverable mapping is what matters.
+**Numbering note:** the user's actual phase instructions didn't follow
+`docs/DEVELOPMENT_PLAN.md`'s original phase numbering — Phase 1 bundled
+pose inference AND video tracking (evidenced under `evidence/phase_01_pose/`),
+and Phase 2 bundled geometry + state machine + rep counting into one phase,
+evidenced under `evidence/phase_02_movement/` (notebooks
+`03_squat_geometry.ipynb` + `04_squat_rep_counting.ipynb`). The original
+plan's separate `phase_03_rep_count/phase_04_form` folders were never used
+— rows for them below are marked superseded rather than deleted, so the
+history stays visible.
 
 | Evidence folder | Capstone deliverable | What it must contain | Status |
 |---|---|---|---|
 | `evidence/phase_00_foundation/` | Documentation & Evidence | Phase 0 audit's raw command outputs | **Satisfied** — `environment_audit.md` |
 | `evidence/phase_01_pose/` | Core Vision Tasks & Inference | Executed `01_pose_inference.ipynb`, rendered keypoint overlays, raw inference logs | **Satisfied** — 4 annotated images, `image_inference_timing.csv`, notebook executed with real output (see `docs/PHASE_01_RESULTS.md`) |
-| `evidence/phase_01_pose/` (video) | Real-World Solution & Video Analytics (partial — foundation only) | Executed `02_video_pose_tracking.ipynb`, annotated output video, tracking ID continuity proof | **Partially satisfied** — real video processed, tracked, annotated (`video_frame_timing.csv`, `video_representative_frames.jpg`); annotated `.mp4` files live in `data/media/processed/` (gitignored, real files present). **Not** the full 25-pt deliverable — no rep counting/analytics yet, see below |
-| `evidence/phase_03_rep_count/` | Real-World Solution & Video Analytics | Executed `03_squat_rep_counting.ipynb`, rep-count logs, manual verification notes | Not started — needs `cv_engine/formora_cv/geometry/` + state machine (next phase) |
-| `evidence/phase_04_form/` | Real-World Solution & Video Analytics | Executed `04_squat_form_analysis.ipynb`, rule-trace examples, score outputs | Not started |
+| `evidence/phase_01_pose/` (video) | Real-World Solution & Video Analytics (partial — foundation only) | Executed `02_video_pose_tracking.ipynb`, annotated output video, tracking ID continuity proof | **Satisfied (foundation layer)** — real video processed, tracked, annotated |
+| `evidence/phase_02_movement/` | Real-World Solution & Video Analytics | Executed `03_squat_geometry.ipynb` + `04_squat_rep_counting.ipynb`, calibration plots, rep-count evaluation vs. ground truth, annotated debug video | **Satisfied (analytics layer)** — 100% exact-match rep counting (6/6, 2/2) on the 2-video evaluation set; see `docs/PHASE_02_RESULTS.md`. Still not the *full* 25-pt deliverable — broader evaluation (more videos/subjects) remains future work |
+| ~~`evidence/phase_03_rep_count/`~~ | ~~Real-World Solution & Video Analytics~~ | — | **Superseded** — rep counting evidence is under `evidence/phase_02_movement/` instead (see numbering note) |
+| ~~`evidence/phase_04_form/`~~ | ~~Real-World Solution & Video Analytics~~ | Executed form-analysis notebook, rule-trace examples, score outputs | Not started — deliberately out of Phase 2 scope (no form score yet, see `docs/PHASE_02_RESULTS.md` §14) |
 | `evidence/phase_05_training/` | Custom Data & Training | Training logs, loss/metric curves, `results.csv`/`results.png`, config used, written analysis | Not started — dataset selection still pending manual license/format verification (`docs/DATASET_RESEARCH.md`) |
 | `evidence/phase_06_evaluation/` | Model Evaluation | `model.val()` output, metrics table, plots, failure-case analysis (≥3 examples) | Not started |
 | `evidence/phase_07_deployment/` | Deployment & Export | API request/response logs, ONNX export validation (if completed) | Not started |
-| `docs/*.md` + `README.md` + `git log` | Documentation & Evidence | This documentation suite and commit history | In progress — Phase 0 + Phase 1 docs complete |
+| `docs/*.md` + `README.md` + `git log` | Documentation & Evidence | This documentation suite and commit history | In progress — Phase 0, 1, 2 docs complete |
 
 ## Rules for this matrix
 

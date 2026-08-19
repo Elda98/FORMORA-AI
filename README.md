@@ -13,15 +13,20 @@ exercise in the MVP is the **Squat**.
 
 ## Project status
 
-**Phase 1 — CV Foundation (pose inference + video tracking) complete.**
-Phase 0 (foundation/docs) is done. Phase 1 proved real Ultralytics YOLO Pose
-inference and tracking work end-to-end on real squat images/video, CPU-only,
-in this environment — see `docs/PHASE_01_RESULTS.md` for the full write-up
-and `evidence/phase_01_pose/` for captured proof (executed notebooks,
-annotated images/videos, timing data). No model has been trained yet
-(that's Phase 5), and no rep counting / form scoring / feedback exists yet
-(later phases). See `docs/DEVELOPMENT_PLAN.md` for the full phase plan and
-`docs/EVIDENCE_MATRIX.md` for what's proven vs. still planned.
+**Phase 2 — Squat movement analytics (geometry, state machine, rep
+counting) complete.** Phase 0 (foundation/docs) and Phase 1 (pose inference
++ video tracking) are done. Phase 2 turned tracked keypoints into real
+joint-angle/depth signals, a calibrated squat state machine, and a
+repetition counter — achieving 100% exact-match rep-count accuracy against
+manually verified ground truth on a 2-video real evaluation set. See
+`docs/PHASE_02_RESULTS.md` for the full write-up and
+`evidence/phase_02_movement/` for captured proof (executed notebooks,
+calibration plots, annotated debug video, rep-count evaluation). No model
+has been trained yet (that's a later phase), and no form score / feedback
+exists yet — Phase 2 deliberately stops at measurable movement information
+(see `docs/PHASE_02_RESULTS.md` §14). See `docs/DEVELOPMENT_PLAN.md` for
+the full phase plan and `docs/EVIDENCE_MATRIX.md` for what's proven vs.
+still planned.
 
 ## Why this project exists
 
@@ -45,6 +50,9 @@ what FORMORA AI implements, and how each is evidenced.
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Log of technical decisions and rationale |
 | [`docs/EVIDENCE_MATRIX.md`](docs/EVIDENCE_MATRIX.md) | What's proven vs. planned, per rubric deliverable |
 | [`docs/PHASE_01_RESULTS.md`](docs/PHASE_01_RESULTS.md) | Phase 1 pose inference + tracking results, model choice, CPU performance, limitations |
+| [`docs/KEYPOINT_SCHEMA.md`](docs/KEYPOINT_SCHEMA.md) | Formal keypoint contract used by the squat engine |
+| [`docs/SQUAT_CALIBRATION.md`](docs/SQUAT_CALIBRATION.md) | Calibration protocol + real threshold derivation (incl. corrections) |
+| [`docs/PHASE_02_RESULTS.md`](docs/PHASE_02_RESULTS.md) | Phase 2 geometry/state-machine/rep-counting results, ground-truth evaluation, limitations |
 
 ## Repository structure
 

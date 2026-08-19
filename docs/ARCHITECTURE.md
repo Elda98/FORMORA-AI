@@ -1,11 +1,14 @@
 # FORMORA AI — System Architecture
 
-Status: Phase 1 complete. `cv_engine/formora_cv/inference/` and
-`cv_engine/formora_cv/tracking/` (§3.1-3.2 below) are implemented, tested,
-and verified against real data — see `docs/PHASE_01_RESULTS.md`. `geometry/`,
-`exercises/squat/`, `session/`, `backend/`, and `frontend/` remain
-unimplemented as originally designed below.
-Last updated: 2026-08-19 (Phase 1)
+Status: Phase 2 complete. `cv_engine/formora_cv/inference/`, `tracking/`,
+`geometry/`, and `exercises/squat/` (§3.1-3.4 below) are all implemented,
+tested, and verified against real data — see `docs/PHASE_01_RESULTS.md` and
+`docs/PHASE_02_RESULTS.md`. One addition beyond the original design:
+`tracking/primary_track.py` (`PrimaryTrackSelector`) adds cross-frame
+person-identity continuity on top of §3.2's per-frame tracking, added in
+Phase 2 — see `docs/DECISIONS.md` D013. `session/`, `backend/`, and
+`frontend/` remain unimplemented as originally designed below.
+Last updated: 2026-08-19 (Phase 2)
 
 ## 1. Purpose
 
@@ -80,38 +83,57 @@ squats, reps, or scoring.
 **Responsibility:** Assign persistent track IDs to detected people across
 frames using Ultralytics' built-in tracker integration (`model.track()`).
 Ensures the system follows one specific person through a video even if
-multiple people are visible.
+multiple people are visible. **Phase 2 addition:** `primary_track.py`
+(`PrimaryTrackSelector`) adds cross-frame continuity on top of this —
+Phase 1's `select_primary_person` re-selects independently every frame,
+which `PrimaryTrackSelector` wraps to prefer the previously-established
+person and avoid silently switching identity mid-video (see
+`docs/DECISIONS.md` D013).
 
 **Depends on:** inference output.
-**Used by:** movement engine.
+**Used by:** movement engine (`exercises/squat/`).
 
-### 3.3 `cv_engine/formora_cv/geometry/`
-**Responsibility:** Pure math. Converts keypoint coordinates into joint
-angles (knee, hip, torso), distances, and normalized depth measurements.
-No knowledge of "squats" — just geometry over points.
+### 3.3 `cv_engine/formora_cv/geometry/` — **implemented, Phase 2**
+**Responsibility:** Converts keypoint coordinates into joint angles (knee,
+hip, torso), a normalized depth signal, and temporal smoothing. Angle math
+(`angles.py`) is pure point/vector geometry with no keypoint concepts;
+everything above it (`landmarks.py`, `normalization.py`, `squat_geometry.py`)
+is squat-specific by design (contrary to the original "no knowledge of
+squats" framing below this line) since Phase 2 found no benefit in
+deferring that coupling — see `docs/PHASE_02_RESULTS.md` §1 for what was
+actually built.
 
-**Depends on:** nothing but NumPy.
-**Used by:** exercises/squat (state detection, form analyzer).
+**Depends on:** NumPy is not used at all (kept to the standard library —
+`math` — since the vector math needed turned out simple enough not to
+justify the dependency); `inference.keypoints.Keypoint` (the raw keypoint
+type) and `config.squat_config.SquatConfig`.
+**Used by:** `exercises/squat/`.
 
-### 3.4 `cv_engine/formora_cv/exercises/squat/`
+### 3.4 `cv_engine/formora_cv/exercises/squat/` — **partially implemented, Phase 2**
 **Responsibility:** Exercise-specific logic, isolated so other exercises
 (push-up, later) can be added as sibling packages without touching this one.
 
 Subcomponents:
-- `state_machine.py` — STANDING/DESCENDING/BOTTOM/ASCENDING state transitions
-  driven by geometry signals (see docs/ARCHITECTURE.md §5 and the squat form
-  design notes for threshold strategy).
-- `rep_counter.py` — counts completed state-machine cycles, filters out
-  partial/noisy reps.
-- `rules.py` — declarative measurable rules (e.g. "knee valgus", "insufficient
-  depth", "excessive forward lean") evaluated per rep against geometry data.
-- `scoring.py` — converts rule evaluations into a numeric form score.
-  Deterministic and explainable — not an LLM-generated opinion.
-- `feedback.py` — maps rule violations to plain-language, non-medical
-  movement feedback strings.
+- `state_machine.py` **(implemented)** — STANDING/DESCENDING/BOTTOM/ASCENDING/
+  UNKNOWN state transitions driven by geometry signals, with hysteresis and
+  temporal-continuity handling. See `docs/PHASE_02_RESULTS.md` §5 and
+  `docs/SQUAT_CALIBRATION.md` for threshold calibration.
+- `rep_counter.py` **(implemented)** — counts completed state-machine
+  cycles (STANDING→...→STANDING only), producing structured, purely
+  technical `RepRecord` metadata per rep — no form judgment.
+- `overlay.py` **(implemented)** — developer/evaluation debug overlay
+  (state/rep/angle text), not part of the original design, added in Phase 2
+  for notebook 04's annotated output video.
+- `rules.py`, `scoring.py`, `feedback.py` **(not yet built — future
+  Form Analyzer phase)** — declarative measurable rules evaluated per rep,
+  a deterministic numeric form score, and plain-language non-medical
+  feedback strings, respectively. Deliberately out of scope through Phase 2
+  (see `docs/PHASE_02_RESULTS.md` §14 and `docs/DECISIONS.md` D014) —
+  `RepRecord`'s existing technical fields are this future phase's input
+  contract.
 
-**Depends on:** geometry, tracking output.
-**Used by:** session engine.
+**Depends on:** geometry, tracking output (`PrimaryTrackSelector`).
+**Used by:** session engine (not yet built).
 
 ### 3.5 `cv_engine/formora_cv/session/`
 **Responsibility:** Orchestrates a full video/stream through inference →

@@ -1,16 +1,20 @@
 # FORMORA AI — Media (Video) Research
 
-Status: Phase 0 research below is preserved as-is. **Phase 1 has since
-acquired real media** — see `docs/PHASE_01_RESULTS.md` §3 and
+Status: Phase 0 research below is preserved as-is. **Phase 1 and Phase 2
+have since acquired real media** — see `docs/PHASE_01_RESULTS.md` §3 and
 `data/media/metadata/video_manifest.md` / `data/images/metadata/image_manifest.md`
 / `data/media/metadata/CREDITS.md` for the actual downloaded assets, sources,
-and licenses. Summary: 4 real squat videos + 4 real squat images, all from
-Wikimedia Commons (CC BY / CC BY-SA / Public Domain), acquired 2026-08-19.
-Coverr was confirmed excluded per the finding below (its license explicitly
-bans AI/dataset use). All findings below were verified via live web search
-on 2026-08-19; nothing is fabricated. Where a detail could not be confirmed,
-it is marked UNVERIFIED.
-Last updated: 2026-08-19 (Phase 1)
+and licenses. Summary: **5** real squat videos (4 from Phase 1 + 1 added in
+Phase 2, `squat_kettlebell_racked_side.webm`, CC BY-SA 4.0 — selected as
+the primary calibration video after visual frame-grid review confirmed
+single-person, full-body, stable side-view framing; see
+`docs/SQUAT_CALIBRATION.md`) + 4 real squat images, all from Wikimedia
+Commons (CC BY / CC BY-SA / Public Domain), acquired 2026-08-19. Coverr was
+confirmed excluded per the finding below (its license explicitly bans
+AI/dataset use). All findings below were verified via live web search on
+2026-08-19; nothing is fabricated. Where a detail could not be confirmed, it
+is marked UNVERIFIED.
+Last updated: 2026-08-19 (Phase 2)
 
 ## Method note
 

@@ -164,6 +164,141 @@ later phases.
 
 ---
 
+## 2026-08-19 — D009: Directional state machine, not angle-threshold-only classification
+
+**Decision:** The squat phase for an ambiguous mid-range knee angle is
+determined by the CURRENT confirmed state (STANDING→ambiguous means
+DESCENDING; BOTTOM→ambiguous means ASCENDING), not by the angle value in
+isolation. Combined with hysteresis (N consecutive frames must agree before
+a transition commits).
+
+**Why:** A single "which zone is this angle in" classifier can't
+distinguish someone descending from someone ascending through the same
+angle range, and is far more vulnerable to single-frame noise. Directional
+state + hysteresis makes "one low-angle frame" harmless by construction.
+
+**Consequence:** The state machine needs explicit UNKNOWN handling for
+startup and signal-loss, since "directional" logic has no direction to
+reference before the first confirmed state exists — see D010.
+
+---
+
+## 2026-08-19 — D010: Ambiguous initial angle stays UNKNOWN, never guessed as STANDING
+
+**Decision:** When the state machine has no prior confirmed state (first
+usable frame, or recovering after a long signal gap), an angle that is
+neither clearly standing nor clearly at the bottom leaves the machine in
+UNKNOWN — re-attempting classification every subsequent frame — rather
+than defaulting to STANDING.
+
+**Why:** The first implementation defaulted anything-not-bottom to
+STANDING. Real video (`squat_kettlebell_racked_side.webm`, which opens with
+the subject bending down to pick up a kettlebell) immediately exposed this
+as wrong: the ambiguous opening angle got misclassified as an instant
+"STANDING" baseline, and the state machine then read the ongoing pickup
+motion as the start of a repetition, corrupting its recorded boundaries.
+Caught by actually running the pipeline end-to-end on real video and
+checking output plausibility — not by code review alone. See
+`docs/PHASE_02_RESULTS.md` §Known bug fixed.
+
+**Consequence:** A clip that never reaches a clearly standing or clearly
+bottom angle would never initialize — a known, accepted edge case (not
+encountered in real evaluation data yet).
+
+---
+
+## 2026-08-19 — D011: `min_consecutive_frames_for_transition` calibrated from jitter-vs-threshold-gap, not phase dwell time
+
+**Decision:** The hysteresis parameter (3 frames) was set by comparing the
+smoothed signal's per-frame jitter (~1.4°) against the gap between the
+standing/bottom thresholds (~123° after D012's correction) — not from how
+long a real squat phase lasts once entered (17 frames, measured from real
+data but describing a different thing).
+
+**Why:** An early pass conflated "how long does BOTTOM last once reached"
+(phase dwell duration) with "how many frames are needed to confirm a
+transition is real, not noise" (hysteresis). Using the 17-frame dwell
+figure for hysteresis would have made the state machine ignore the first
+~0.5s of every real phase change for no accuracy benefit. Caught and
+corrected within the same calibration notebook pass, before it reached
+code — see `docs/SQUAT_CALIBRATION.md` §Hysteresis for the full reasoning.
+
+**Consequence:** The 17-frame dwell-time figure was kept as a separate,
+documented data point (potentially useful for a future minimum-rep-duration
+sanity check) rather than discarded — it just isn't hysteresis evidence.
+
+---
+
+## 2026-08-19 — D012: `standing_knee_angle_deg` validated against the actual rep counter output, not just signal percentiles
+
+**Decision:** The initial threshold proposal (178.0°, the smoothed signal's
+90th percentile) was replaced with 165.0°, chosen by grid-searching
+candidate values directly against `RepCounter`'s output on both real
+calibration videos, after the percentile-based value produced only 2 of 6
+real reps when actually run through the sequential state machine.
+
+**Why:** 178.0° looked reasonable as a descriptive statistic but sat
+*inside* the tight standing-angle cluster (which has real ~1.4°/frame
+jitter from natural sway), so ordinary standing sway routinely dipped below
+it for long enough to falsely trigger DESCENDING. A percentile of a signal
+describes its distribution; it does not by itself validate correct
+behavior in a stateful, hysteresis-gated sequential classifier — that
+requires actually running the classifier and checking the result. Every
+value from 150-170° recovered full ground truth (6/6 and 2/2); 165° was
+chosen from the middle of that range for margin, not from another
+untested percentile guess.
+
+**Consequence:** Future threshold calibration for this project should
+include this validation step (run the real pipeline, check against ground
+truth) as standard practice, not treat a percentile-based proposal as
+final until it clears that check. Documented in full, including the
+grid-search evidence, in `docs/SQUAT_CALIBRATION.md`.
+
+---
+
+## 2026-08-19 — D013: Primary-person track continuity added on top of Phase 1's per-frame selection
+
+**Decision:** `PrimaryTrackSelector` prefers the previously-established
+track ID across frames (even over a currently-larger competing detection),
+holds through brief gaps up to `max_invalid_frame_gap` frames before
+falling back to largest-bbox re-selection, and explicitly flags when a
+fallback switch occurs.
+
+**Why:** Phase 1's `select_primary_person` runs independently every frame
+with no memory — nothing stops it from silently switching to a different
+person mid-video if someone else becomes the largest detection. For rep
+counting, that would blend two different people's movement into one
+session's data, which is worse than briefly losing track. Per the Phase 2
+brief's explicit requirement: don't silently count random people; mark
+analysis as uncertain instead; preserve continuity where safe.
+
+**Consequence:** `RepCounter` drops (never counts) any rep that was in
+progress when the underlying signal goes UNKNOWN, and exposes
+`dropped_incomplete_reps`/`unknown_frame_count` for transparency rather
+than silently under- or over-counting.
+
+---
+
+## 2026-08-19 — D014: Rep-level metadata is technical only — no form judgment
+
+**Decision:** `RepRecord` exposes only measurable fields (duration, min
+knee angle, max depth signal, average confidence, and technical issue
+flags like `low_average_confidence`). `movement_quality_signal` is
+`"normal"`/`"flagged"`, describing measurement reliability — never "good
+form," "bad form," "safe," "unsafe," or any medical/clinical claim.
+
+**Why:** Explicit Phase 2 scope boundary (see project brief §19 and
+`docs/CAPSTONE_MAPPING.md`) — form scoring is a distinct, later phase's
+responsibility, and mixing technical-quality signals with exercise-quality
+judgments in the same field would make that boundary hard to enforce
+later.
+
+**Consequence:** The future Form Analyzer phase consumes `RepRecord` as
+its input contract without needing to change Phase 2's code — only add a
+new module that interprets these technical fields.
+
+---
+
 ## Deferred decisions (explicitly NOT made yet)
 
 These are intentionally left open until the relevant phase, and must not be
