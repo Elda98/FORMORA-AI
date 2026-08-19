@@ -12,6 +12,48 @@ import cv2
 import numpy as np
 
 from .state_machine import SquatPhase
+from ...geometry.landmarks import KeypointQuality, SquatLandmarks, classify_keypoint_quality
+
+SKELETON_JOINT_COLOR = (56, 189, 158)
+SKELETON_LOW_CONF_COLOR = (128, 128, 128)
+SKELETON_EDGES = (
+    ("left_shoulder", "right_shoulder"),
+    ("left_shoulder", "left_hip"),
+    ("right_shoulder", "right_hip"),
+    ("left_hip", "right_hip"),
+    ("left_hip", "left_knee"),
+    ("left_knee", "left_ankle"),
+    ("right_hip", "right_knee"),
+    ("right_knee", "right_ankle"),
+)
+
+
+def draw_squat_landmarks_skeleton(frame: np.ndarray, landmarks: SquatLandmarks | None) -> np.ndarray:
+    """Lightweight skeleton overlay drawn directly from the 8 squat
+    landmarks already extracted for a frame (shoulders/hips/knees/ankles).
+
+    Used by evidence/debug video generation where only `SquatLandmarks`
+    (not the full 17-keypoint `PersonPose`) is available — e.g. when
+    replaying a session's stored per-frame trace rather than re-running
+    inference. For a full 17-keypoint skeleton with face/arm points, use
+    `formora_cv.inference.visualization.draw_pose` instead, which needs the
+    raw `PersonPose`.
+    """
+    annotated = frame.copy()
+    if landmarks is None:
+        return annotated
+
+    points = {name: getattr(landmarks, name) for name in SquatLandmarks.__dataclass_fields__}
+    for a, b in SKELETON_EDGES:
+        kp_a, kp_b = points[a], points[b]
+        if classify_keypoint_quality(kp_a) == KeypointQuality.INVALID or classify_keypoint_quality(kp_b) == KeypointQuality.INVALID:
+            continue
+        cv2.line(annotated, (int(kp_a.x), int(kp_a.y)), (int(kp_b.x), int(kp_b.y)), SKELETON_JOINT_COLOR, 2, cv2.LINE_AA)
+    for kp in points.values():
+        color = SKELETON_JOINT_COLOR if classify_keypoint_quality(kp) == KeypointQuality.GOOD else SKELETON_LOW_CONF_COLOR
+        cv2.circle(annotated, (int(kp.x), int(kp.y)), 4, color, -1, cv2.LINE_AA)
+
+    return annotated
 
 OVERLAY_BG_COLOR = (0, 0, 0)
 OVERLAY_TEXT_COLOR = (255, 255, 255)
