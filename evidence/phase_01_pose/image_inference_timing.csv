@@ -1,0 +1,5 @@
+image,people_detected,primary_conf,inference_seconds
+squat_flickr_backview.jpg,1,0.903,0.2805
+squat_flickr_embhoo.jpg,6,0.931,0.1811
+squat_marine_barbell.jpg,8,0.844,0.1436
+squat_mcas_iwakuni_weighted.jpg,5,0.882,0.1989
