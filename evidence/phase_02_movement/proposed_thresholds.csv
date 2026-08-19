@@ -1,0 +1,5 @@
+parameter,proposed_value,evidence
+standing_knee_angle_deg,178.2,primary video smoothed knee-angle 90th percentile
+bottom_knee_angle_deg,42.4,primary video smoothed knee-angle 10th percentile
+smoothing_window_frames,5.0,"jitter-vs-window comparison, see smoothing_jitter_comparison.csv"
+min_consecutive_frames_for_transition,3.0,"threshold gap (136 deg) vs smoothed per-frame jitter (1.37 deg) — NOT the 17-frame dwell time, see corrected reasoning above"

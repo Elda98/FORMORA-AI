@@ -1,8 +1,9 @@
 # Media Credits — FORMORA AI
 
-All squat images/videos acquired in Phase 1 are from Wikimedia Commons.
-Attribution below is provided for all assets (including public-domain ones,
-as good practice) even where the license does not strictly require it.
+All squat images/videos acquired in Phase 1 and Phase 2 are from Wikimedia
+Commons. Attribution below is provided for all assets (including
+public-domain ones, as good practice) even where the license does not
+strictly require it.
 
 ## Videos (`data/media/raw/`)
 
@@ -12,6 +13,7 @@ as good practice) even where the license does not strictly require it.
 | `squat_demo_proper_form.webm` | Commons user CRiles23 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm |
 | `squat_half_squat_cdc.webm` | U.S. CDC | Public Domain | https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Half_squat.webm |
 | `squat_kettlebell_goblet.webm` | Taco Fleur / Cavemantraining.com | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kettlebell_Goblet_Squat.webm |
+| `squat_kettlebell_racked_side.webm` (Phase 2) | Taco Fleur / Cavemantraining.com | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm |
 
 ## Images (`data/images/raw/`)
 
@@ -23,5 +25,5 @@ as good practice) even where the license does not strictly require it.
 | `squat_flickr_backview.jpg` | Nenad Stojkovic (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Woman_doing_squat_workout_in_gym_with_barbell,_back_view.jpg |
 
 None of these assets are redistributed outside this local development
-environment as of Phase 1 — see `.gitignore` (`data/raw/*`, `data/media/*`
-raw content is not committed to Git; only this metadata is).
+environment — see `.gitignore` (`data/raw/*`, `data/media/*` raw content
+is not committed to Git; only this metadata is).

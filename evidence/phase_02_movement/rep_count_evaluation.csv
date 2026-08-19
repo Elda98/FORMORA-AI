@@ -1,0 +1,3 @@
+video,ground_truth_reps,predicted_reps,absolute_error,relative_error_pct,exact_match
+squat_kettlebell_racked_side.webm,6,6,0,0.0,True
+squat_kettlebell_goblet.webm,2,2,0,0.0,True

@@ -1,4 +1,4 @@
-# Phase 1 — Acquired Squat Video Manifest
+# Acquired Squat Video Manifest (Phase 1 + Phase 2)
 
 Downloaded 2026-08-19 from Wikimedia Commons via its public MediaWiki API
 (`commons.wikimedia.org/w/api.php`, no authentication/API key required).
@@ -54,15 +54,36 @@ per `docs/MEDIA_RESEARCH.md`).
 - **Body coverage:** full body visible
 - **Suitability for pose estimation:** Good — different equipment/hold position than the barbell/bodyweight clips, useful for variety testing.
 
+### 5. `squat_kettlebell_racked_side.webm` (added Phase 2)
+- **Source page:** https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm
+- **Direct file:** https://upload.wikimedia.org/wikipedia/commons/9/93/Kettlebell_Racked_Squats_%28side_view%29.webm
+- **Creator/uploader:** Taco Fleur (Cavemantraining.com), same creator as `squat_kettlebell_goblet.webm`
+- **License:** CC BY-SA 4.0 — attribution required
+- **Measured:** codec vp8, 640×480, 30 fps, 50.86 s, 7,368,364 bytes
+- **Orientation:** landscape
+- **Camera angle:** side view (confirmed both by the title AND by visual review of a sampled frame-grid contact sheet — see `docs/SQUAT_CALIBRATION.md`), single subject, kettlebell racked squat, outdoor beach setting
+- **Body coverage:** full body visible throughout
+- **Suitability for pose estimation:** **Primary Phase 2 calibration video** — 6 clear, complete, well-spaced squat cycles confirmed both visually and via independently-computed knee-angle/hip-depth signals agreeing with each other. Stable fixed camera, consistent lighting (backlit/silhouette — sharp edges, low internal-detail visibility, a documented characteristic not a defect).
+
 ## Not used from this research pass
 
-- `squat_kettlebell_racked` and `single-leg squat` clips were identified but not
-  downloaded — 4 clips were judged sufficient for the Phase 1 inference/
-  tracking baseline; single-leg squat is a different exercise variant than
-  the bilateral squat FORMORA targets.
+- A broader Phase 2 search (`docs/SQUAT_CALIBRATION.md`-adjacent research)
+  found several other Cavemantraining clips (Cossack squats, overhead
+  variants, combo lifts) — not used because they're squat *variants* with
+  different kinematics than the bilateral squat FORMORA targets, or too
+  short (<30s, likely 1-2 reps) for meaningful rep-count evaluation.
+- `single-leg squat` clips were identified but not downloaded — a different
+  exercise variant than the bilateral squat FORMORA targets.
 - The 174s/224s multi-exercise Half Rack / Power Rack videos were not used —
   not squat-specific (mixed exercises), and one carried a "License review
   needed" Commons category flag.
+- `squat_demo_proper_form.webm` and `squat_half_squat_cdc.webm` (both
+  acquired in Phase 1) were **not used for Phase 2 calibration** — visual
+  frame-grid review found inconsistent/close-up framing (the former) and
+  front-facing camera angle with dark/inconsistent early framing (the
+  latter), both poor for 2D side-view angle measurement. Kept in the repo
+  as documented negative examples rather than deleted — see
+  `docs/SQUAT_CALIBRATION.md` Part A.
 
 ## Rate-limit note
 

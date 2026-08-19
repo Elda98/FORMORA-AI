@@ -1,0 +1,9 @@
+video,rep_number,start_time_s,end_time_s,duration_seconds,minimum_knee_angle,maximum_depth_signal,average_confidence,movement_quality_signal,detected_issues
+squat_kettlebell_racked_side.webm,1,4.3,7.0,2.7,38.0,0.765,0.926,normal,
+squat_kettlebell_racked_side.webm,2,11.7,14.33,2.63,38.3,0.775,0.919,normal,
+squat_kettlebell_racked_side.webm,3,19.9,22.57,2.67,36.6,0.771,0.921,normal,
+squat_kettlebell_racked_side.webm,4,27.93,30.43,2.5,37.2,0.776,0.923,normal,
+squat_kettlebell_racked_side.webm,5,36.0,38.9,2.9,34.8,0.778,0.921,normal,
+squat_kettlebell_racked_side.webm,6,43.9,46.77,2.87,35.9,0.783,0.918,normal,
+squat_kettlebell_goblet.webm,1,7.92,13.2,5.28,35.8,0.686,0.994,normal,
+squat_kettlebell_goblet.webm,2,16.2,21.32,5.12,39.9,0.675,0.994,normal,
