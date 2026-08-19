@@ -1,0 +1,8 @@
+# FORMORA AI — additional dependencies for running/executing notebooks and tests.
+# Install requirements.txt first, then this file.
+
+pytest>=9.1
+nbconvert>=7.17
+nbformat>=5.11
+ipykernel>=7.3
+lap>=0.5.13  # required by Ultralytics' ByteTrack tracker (auto-installed on first use if missing)

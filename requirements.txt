@@ -1,0 +1,21 @@
+# FORMORA AI — core runtime dependencies for the CV pipeline (cv_engine).
+#
+# torch/torchvision are CPU-only builds on this project (no NVIDIA GPU —
+# see docs/DECISIONS.md D001). Install them from the CPU wheel index BEFORE
+# the rest of this file:
+#
+#   pip install torch==2.12.0 torchvision==0.27.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+#
+# See docs/PHASE_01_RESULTS.md for exact verified versions and
+# evidence/phase_01_pose/environment_freeze.txt for a full pinned snapshot
+# of this environment (including notebook/test tooling).
+
+ultralytics>=8.4.122
+opencv-python-headless>=5.0.0
+numpy>=2.5
+pandas>=3.0
+matplotlib>=3.11
+
+# formora_cv itself (editable install of cv_engine/)
+-e ./cv_engine

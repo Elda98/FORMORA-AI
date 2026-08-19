@@ -39,8 +39,15 @@ data/evaluation/*
 !data/processed/.gitkeep
 !data/demo/.gitkeep
 !data/evaluation/.gitkeep
+data/media/raw/*
+data/media/processed/*
+!data/media/raw/.gitkeep
+!data/media/processed/.gitkeep
+data/images/raw/*
+!data/images/raw/.gitkeep
 datasets/*
 !datasets/.gitkeep
+# metadata (manifests, credits, license notes) IS tracked — only raw binaries above are excluded
 
 # --- Model weights (large binaries; see docs/EVIDENCE_MATRIX.md for how results are evidenced instead) ---
 models/pretrained/*
@@ -56,6 +63,9 @@ models/exports/*
 
 # --- Ultralytics run artifacts ---
 runs/
+
+# --- Jupyter kernel/runtime data (local machine-specific, not portable) ---
+.jupyter/
 
 # --- OS / editor ---
 .DS_Store
