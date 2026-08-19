@@ -1,0 +1,67 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.Python
+build/
+dist/
+*.egg
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+.turbo/
+frontend/.env*.local
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Datasets & media (large, not committed; see docs/DATASET_RESEARCH.md and docs/MEDIA_RESEARCH.md) ---
+data/raw/*
+data/processed/*
+data/demo/*
+data/evaluation/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/demo/.gitkeep
+!data/evaluation/.gitkeep
+datasets/*
+!datasets/.gitkeep
+
+# --- Model weights (large binaries; see docs/EVIDENCE_MATRIX.md for how results are evidenced instead) ---
+models/pretrained/*
+models/trained/*
+models/exports/*
+!models/pretrained/.gitkeep
+!models/trained/.gitkeep
+!models/exports/.gitkeep
+*.pt
+*.onnx
+*.pth
+*.weights
+
+# --- Ultralytics run artifacts ---
+runs/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Logs ---
+*.log

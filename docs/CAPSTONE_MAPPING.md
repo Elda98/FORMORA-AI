@@ -1,0 +1,199 @@
+# FORMORA AI — Capstone Rubric Mapping
+
+Status: Phase 0 (foundation). No deliverables below are complete yet — this
+document defines HOW each will be satisfied and what evidence will prove it,
+so later phases have a fixed target and nothing gets neglected.
+Last updated: 2026-08-19
+
+Rubric total: 100 points across 6 categories.
+
+---
+
+## 1. Core Vision Tasks & Inference — 25 points
+
+**Requirement:** Real Ultralytics inference; at least one task beyond plain
+object detection.
+
+**FORMORA implementation:** YOLO Pose (17-keypoint COCO human pose
+estimation) run on real video frames via `cv_engine/formora_cv/inference/`.
+Pose estimation is inherently beyond plain object detection (it localizes a
+person AND estimates a full keypoint skeleton).
+
+**Exact API/function:** `cv_engine.formora_cv.inference.pose_predictor` (name
+to be finalized at implementation) wrapping `YOLO(<pose-weights>).predict()`
+/ `.track()`.
+
+**Evidence:** `notebooks/01_pose_inference.ipynb` executed with real images/
+frames, rendered keypoint-overlay outputs, captured terminal/log output of
+inference calls (class, confidence, keypoint coordinates).
+
+**Expected artifact:** `evidence/phase_01_pose/` — rendered pose images,
+notebook HTML/PDF export or committed executed `.ipynb`, raw inference logs.
+
+**Acceptance criteria:** Model loads real Ultralytics YOLO Pose weights,
+runs on real (non-synthetic) images/frames, produces keypoints with
+confidence scores, and the visualized skeleton overlay is visibly correct on
+at least several real human images.
+
+---
+
+## 2. Real-World Solution & Video Analytics — 25 points
+
+**Requirement:** Real video/image-stream processing; tracking or an
+Ultralytics analytics solution.
+
+**FORMORA implementation:** Full video pipeline — OpenCV frame ingestion →
+YOLO Pose per frame → Ultralytics tracker (`model.track()`, ByteTrack/BoT-
+SORT) for persistent person ID → geometry/state machine → rep counting →
+form scoring → annotated output video. This is the actual product: squat
+form analysis from a real workout video.
+
+**Exact API/function:** `cv_engine.formora_cv.session.analyze_video()` (name
+to be finalized), which orchestrates `inference` → `tracking` →
+`exercises.squat`.
+
+**Evidence:** `notebooks/02_video_pose_tracking.ipynb` and
+`notebooks/03_squat_rep_counting.ipynb` executed on real recorded squat
+video; annotated output video with skeleton + rep counter + phase label
+burned in or overlaid; analytics summary (rep count, timestamps, phase
+durations).
+
+**Expected artifact:** `evidence/phase_02_video/` and
+`evidence/phase_03_rep_count/` — output video files (or frame samples if
+video is large), rep-count logs, tracking ID continuity demonstration.
+
+**Acceptance criteria:** System processes a real, non-trivial-length squat
+video end-to-end, maintains a stable track ID on the lifter throughout,
+correctly counts a verifiable number of reps (manually cross-checked against
+the source video), and produces a viewable annotated output.
+
+---
+
+## 3. Model Evaluation — 25 points
+
+**Requirement:** Real model validation; concrete evaluation metrics; error
+analysis; confidence/IoU threshold reasoning.
+
+**FORMORA implementation:** `model.val()` run against a held-out validation
+set (either COCO-Pose validation subset for baseline pose accuracy, and/or
+our own annotated squat validation split after custom training). Metrics
+captured: mAP50, mAP50-95 (pose), precision/recall, per-keypoint OKS where
+available. Confidence and IoU thresholds chosen deliberately and justified
+against precision/recall tradeoffs observed in validation, not left at
+library defaults without comment. Error analysis reviews false
+negatives/positives and failure frames (occlusion, unusual angles, motion
+blur).
+
+**Exact API/function:** `model.val(data=..., conf=..., iou=...)` invoked
+from `notebooks/06_model_evaluation.ipynb`; results parsed and plotted with
+Matplotlib.
+
+**Evidence:** Captured `model.val()` console output, metrics tables, PR
+curves / confusion-adjacent plots, a written failure-mode analysis with
+example failure frames.
+
+**Expected artifact:** `evidence/phase_06_evaluation/` — metrics JSON/CSV,
+plots (PNG), the executed notebook, a short written analysis section.
+
+**Acceptance criteria:** Metrics are real numbers produced by an actual
+`model.val()` run (never invented), at least 3 concrete failure examples are
+shown and explained, and the chosen confidence/IoU operating point is
+justified with a stated tradeoff rationale.
+
+---
+
+## 4. Custom Data & Training — 15 points
+
+**Requirement:** Real custom training on a real dataset; training
+configuration and analysis.
+
+**FORMORA implementation:** Fine-tune/train a YOLO Pose model on a real,
+license-verified dataset relevant to squat/exercise pose (see
+`docs/DATASET_RESEARCH.md` for candidates and final selection). Training run
+with a documented configuration (epochs, image size, batch size, optimizer,
+augmentation) appropriate to available CPU-only hardware (see
+`docs/PROJECT_BLUEPRINT.md` §Environment for the no-GPU constraint and its
+effect on scope: fewer epochs / smaller subset / transfer learning from
+pretrained COCO-Pose weights rather than training from scratch).
+
+**Exact API/function:** `model.train(data=..., epochs=..., imgsz=..., ...)`
+invoked from `notebooks/05_custom_training.ipynb` and/or
+`scripts/train.py`.
+
+**Evidence:** Training logs (loss curves, per-epoch metrics), `results.png`/
+`results.csv` from Ultralytics, the resulting `best.pt` weights (stored
+locally, not committed to Git — see `.gitignore`), and a short written
+analysis of what the training run shows (convergence behavior, over/under-
+fitting signs, comparison to pretrained baseline).
+
+**Expected artifact:** `evidence/phase_05_training/` — logs, curve plots,
+config file used, written analysis.
+
+**Acceptance criteria:** A real training job is executed to completion (or
+deliberately early-stopped with justification) on real labeled data with a
+verified license; resulting metrics are compared, honestly, against the
+pretrained baseline.
+
+---
+
+## 5. Deployment & Export — 5 points
+
+**Requirement:** Deployment/export.
+
+**FORMORA implementation:** At minimum, native PyTorch/Ultralytics inference
+served through the FastAPI backend (`backend/app/`) as a working local
+deployment. ONNX export (`model.export(format="onnx")`) attempted and
+validated (output parity spot-check against the native model) as a stretch
+within this deliverable, per the "ONNX later" tech-stack guidance.
+
+**Exact API/function:** FastAPI endpoint that loads the trained model and
+serves inference over HTTP; `model.export(format="onnx")` for the export
+artifact.
+
+**Evidence:** A working local API call (e.g. captured `curl`/HTTP request
+and response) and, if export is completed, the exported `.onnx` file plus a
+short validation log showing comparable output.
+
+**Expected artifact:** `evidence/phase_07_deployment/` — request/response
+logs, export validation output.
+
+**Acceptance criteria:** The trained model is demonstrably callable through
+a real deployment path (API), with evidence it was actually invoked and
+returned real results.
+
+---
+
+## 6. Documentation & Evidence — 5 points
+
+**Requirement:** Executed notebooks/logs with real captured outputs;
+professional README; professional GitHub structure and commit history.
+
+**FORMORA implementation:** This entire `docs/` suite (blueprint,
+architecture, dataset/media research, UI/UX direction, development plan,
+decisions log, evidence matrix), a professional `README.md`, meaningful
+commit history (no dozens of noise commits), and the `evidence/` folder
+structure populated as each phase completes.
+
+**Evidence:** The documentation itself, plus `git log` showing a coherent,
+professional history.
+
+**Expected artifact:** All `docs/*.md` files, `README.md`, `evidence/`
+contents.
+
+**Acceptance criteria:** A reviewer unfamiliar with the project can read
+`README.md` + `docs/` and understand what was built, why, how it was
+evaluated, and where the proof is — without needing to trust unverified
+claims.
+
+---
+
+## Summary Table
+
+| # | Deliverable | Points | Status (Phase 0) |
+|---|---|---|---|
+| 1 | Core Vision Tasks & Inference | 25 | Not started — architecture defined |
+| 2 | Real-World Solution & Video Analytics | 25 | Not started — architecture defined |
+| 3 | Model Evaluation | 25 | Not started — approach defined |
+| 4 | Custom Data & Training | 15 | Not started — dataset research in progress |
+| 5 | Deployment & Export | 5 | Not started — approach defined |
+| 6 | Documentation & Evidence | 5 | In progress (this document is part of it) |
