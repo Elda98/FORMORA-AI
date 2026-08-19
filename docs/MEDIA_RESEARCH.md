@@ -1,18 +1,18 @@
 # FORMORA AI — Media (Video) Research
 
-Status: Phase 0 research below is preserved as-is. **Phase 1 and Phase 2
-have since acquired real media** — see `docs/PHASE_01_RESULTS.md` §3 and
-`data/media/metadata/video_manifest.md` / `data/images/metadata/image_manifest.md`
-/ `data/media/metadata/CREDITS.md` for the actual downloaded assets, sources,
-and licenses. Summary: **5** real squat videos (4 from Phase 1 + 1 added in
-Phase 2, `squat_kettlebell_racked_side.webm`, CC BY-SA 4.0 — selected as
-the primary calibration video after visual frame-grid review confirmed
-single-person, full-body, stable side-view framing; see
-`docs/SQUAT_CALIBRATION.md`) + 4 real squat images, all from Wikimedia
-Commons (CC BY / CC BY-SA / Public Domain), acquired 2026-08-19. Coverr was
-confirmed excluded per the finding below (its license explicitly bans
-AI/dataset use). All findings below were verified via live web search on
-2026-08-19; nothing is fabricated. Where a detail could not be confirmed, it
+Status: Phase 0 research below is preserved as-is. **Phase 1, Phase 2, and
+Phase 3 have since acquired real media** — see `docs/PHASE_01_RESULTS.md`
+§3 and `data/media/metadata/video_manifest.md` /
+`data/images/metadata/image_manifest.md` / `data/media/metadata/CREDITS.md`
+for the actual downloaded assets, sources, and licenses. Summary: **9**
+real squat/knee-motion videos (5 from Phase 1+2, 4 added in Phase 3 —
+2 usable for front-view knee alignment error analysis, 2 downloaded but
+found unusable, documented not deleted — see §Phase 3 acquisitions below)
++ 4 real squat images, all from Wikimedia Commons (CC BY / CC BY-SA /
+Public Domain). Coverr was confirmed excluded per the finding below (its
+license explicitly bans AI/dataset use). All findings below were verified
+via live web search on 2026-08-19; nothing is fabricated. Where a detail
+could not be confirmed, it
 is marked UNVERIFIED.
 Last updated: 2026-08-19 (Phase 2)
 
@@ -207,3 +207,56 @@ data/
 
 No raw video files are committed to Git per `.gitignore` — this document is
 the durable record of provenance and licensing for every asset used.
+
+---
+
+## Phase 3 acquisitions — diversity-driven search (2026-08-19)
+
+Phase 2's evaluation set was 2 videos from the same creator/style — an
+explicitly flagged limitation. Phase 3 searched specifically for diversity
+(camera angle, body type, lighting, tempo, execution quality). Full search
+findings and reasoning are also referenced in `docs/FORM_CALIBRATION.md`
+and `docs/FORM_ERROR_ANALYSIS.md`; this section is the licensing/provenance
+record.
+
+### Used (front-view knee-alignment error-analysis pair)
+
+| File | Source | License | Role |
+|---|---|---|---|
+| `squat_kneemotion_valid.ogv` | Wikimedia Commons — [File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion...S1.ogv](https://commons.wikimedia.org/wiki/File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S1.ogv). From Ageberg E, Bennell K, Hunt M, Simic M, Roos E, Creaby M, *BMC Musculoskeletal Disorders* 2010, DOI 10.1186/1471-2474-11-265 | CC BY 2.0 | Genuine front-view footage — the only source found with a confirmed frontal camera angle, purpose-built for medio-lateral knee assessment |
+| `squat_kneemotion_deviated.ogv` | Wikimedia Commons — companion file, same DOI, "...S2.ogv" | CC BY 2.0 | Companion clip showing a visibly deviated (medial-collapse) knee track for contrast |
+
+**Real, honest limitation found on use (see `docs/FORM_ERROR_ANALYSIS.md`):**
+both clips are extremely tightly cropped (mid-torso down to feet only — no
+shoulders visible in any frame) and show a single-limb mini-squat, not the
+bilateral squat this project targets. This means, despite being the best
+available front-view source, our pipeline's shoulder-dependent measurements
+(torso control, hip angle) cannot be computed from this footage at all —
+documented as a real camera-framing constraint, not worked around.
+
+### Downloaded, reviewed, found unusable for pipeline analysis (kept, not deleted)
+
+| File | Source | License | Why unusable |
+|---|---|---|---|
+| `squat_powerlifting_competition.webm` | Wikimedia Commons — [File:2025 Skelton Gym Powerlifting Competition (977548).webm](https://commons.wikimedia.org/wiki/File:2025_Skelton_Gym_Powerlifting_Competition_(977548).webm), U.S. Air Force (SrA Haiden Morris) | Public Domain | Produced news segment (AFN "In Focus"): interview cutaways, news graphics, multiple different lifters and lifts (deadlift/bench/squat), frequent scene cuts — does not meet this project's single-person/stable-camera protocol (`docs/SQUAT_CALIBRATION.md` Part A) |
+| `squat_dragoon_week_portrait.webm` | Wikimedia Commons — [File:Dragoon Week 2025 Weightlifting Competition (963715).webm](https://commons.wikimedia.org/wiki/File:Dragoon_Week_2025_Weightlifting_Competition_(963715).webm), U.S. Army (1st Sgt. Jacob Connor) | Public Domain | Produced PR/social-media B-roll: rapid cuts, close-ups on hands/chalk/weights, multiple different soldiers, portrait framing intended for vertical social video — same protocol mismatch |
+
+**Finding worth stating plainly:** real, diverse, unambiguously-licensed
+public-domain footage of varied body types and settings genuinely exists
+(these two videos prove it), but it is frequently packaged as produced
+news/PR content unsuitable for continuous single-subject pose tracking.
+Sourcing appropriate calibration footage is harder than licensing alone
+would suggest — a real constraint, not a search-effort shortfall.
+
+### Re-evaluated existing Phase 1 assets in Phase 3 context
+
+`squat_demo_proper_form.webm` (CRiles23, CC BY-SA 3.0) and
+`squat_half_squat_cdc.webm` (CDC, Public Domain) were already in the repo
+from Phase 1 (deprioritized then for inconsistent/front-facing framing).
+Phase 3 re-ran the full pipeline on both to test generalization: **both
+produced 0 counted reps** — Phase 2's state-machine thresholds, calibrated
+on very deep athletic kettlebell squats, did not find a qualifying BOTTOM
+phase in either video's shallower/less-consistent movement. This is a real,
+honestly-documented generalization limitation (see
+`docs/FORM_ERROR_ANALYSIS.md`), not a bug worked around by loosening
+thresholds after the fact.

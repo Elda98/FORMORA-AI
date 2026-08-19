@@ -1,14 +1,18 @@
 # FORMORA AI — System Architecture
 
-Status: Phase 2 complete. `cv_engine/formora_cv/inference/`, `tracking/`,
-`geometry/`, and `exercises/squat/` (§3.1-3.4 below) are all implemented,
-tested, and verified against real data — see `docs/PHASE_01_RESULTS.md` and
-`docs/PHASE_02_RESULTS.md`. One addition beyond the original design:
-`tracking/primary_track.py` (`PrimaryTrackSelector`) adds cross-frame
-person-identity continuity on top of §3.2's per-frame tracking, added in
-Phase 2 — see `docs/DECISIONS.md` D013. `session/`, `backend/`, and
-`frontend/` remain unimplemented as originally designed below.
-Last updated: 2026-08-19 (Phase 2)
+Status: Phase 3 complete. `cv_engine/formora_cv/inference/`, `tracking/`,
+`geometry/`, `exercises/squat/`, `session/`, and `form/` are all
+implemented, tested, and verified against real data — see
+`docs/PHASE_01_RESULTS.md`, `docs/PHASE_02_RESULTS.md`, and
+`docs/PHASE_03_RESULTS.md`. Additions beyond the original §3 design below:
+`tracking/primary_track.py` (`PrimaryTrackSelector`, Phase 2, cross-frame
+person-identity continuity — `docs/DECISIONS.md` D013); `session/` was
+built in Phase 3, earlier than originally planned, specifically to expose
+the per-frame trace Phase 3's form metrics need (`docs/DECISIONS.md`
+D015); `form/` (Phase 3) is a new module not in the original design at
+all — the Form Analyzer, see §3.4a below. `backend/` and `frontend/`
+remain unimplemented.
+Last updated: 2026-08-19 (Phase 3)
 
 ## 1. Purpose
 
@@ -124,25 +128,70 @@ Subcomponents:
 - `overlay.py` **(implemented)** — developer/evaluation debug overlay
   (state/rep/angle text), not part of the original design, added in Phase 2
   for notebook 04's annotated output video.
-- `rules.py`, `scoring.py`, `feedback.py` **(not yet built — future
-  Form Analyzer phase)** — declarative measurable rules evaluated per rep,
-  a deterministic numeric form score, and plain-language non-medical
-  feedback strings, respectively. Deliberately out of scope through Phase 2
-  (see `docs/PHASE_02_RESULTS.md` §14 and `docs/DECISIONS.md` D014) —
-  `RepRecord`'s existing technical fields are this future phase's input
-  contract.
 
 **Depends on:** geometry, tracking output (`PrimaryTrackSelector`).
-**Used by:** session engine (not yet built).
+**Used by:** `session/` (for the pipeline), `form/` (for `RepRecord`).
 
-### 3.5 `cv_engine/formora_cv/session/`
-**Responsibility:** Orchestrates a full video/stream through inference →
-tracking → geometry → exercise logic, and aggregates results into a
-`SessionResult` (rep count, per-rep scores, overall score, feedback list,
-annotated output video path). This is the single entry point the API calls.
+**Revised from the original design:** `rules.py`/`scoring.py`/`feedback.py`
+were originally planned to live inside `exercises/squat/`. Phase 3 placed
+them in a new top-level `form/` module instead (§3.4a) — see
+`docs/DECISIONS.md` D016 for why: form analysis measures/scores/judges
+movement quality, which is conceptually distinct from `exercises/squat/`'s
+job of recognizing *what movement happened* (phase, rep boundaries). Keeping
+them separate means a future second exercise only needs its own
+phase/rep-counting logic; form analysis's MEASUREMENT→RULE→SCORE→FEEDBACK
+pipeline structure is largely exercise-agnostic and reusable.
 
-**Depends on:** all of the above.
-**Used by:** backend API.
+### 3.4a `cv_engine/formora_cv/form/` — **implemented, Phase 3**
+**Responsibility:** The Form Analyzer — turns a completed rep (`RepRecord`)
+plus its per-frame trace (`session.types.FrameSample`) into measurable
+movement-quality signals, calibrated GOOD/NEEDS_ATTENTION/NOT_ASSESSABLE
+judgments, a transparent 0-100 Form Score, and prioritized, traceable
+feedback text. No medical, safety, or injury-risk language anywhere in
+this module — see `docs/PHASE_03_RESULTS.md` §Critical Boundaries.
+
+Subcomponents, strictly layered (each depends only on the ones before it):
+- `types.py` — `MetricValidity`, `FormStatus`, and the `MetricResult` /
+  `RuleResult` / `RepAnalysis` / `FeedbackItem` / `SessionResult` dataclasses
+  shared by every other file in this module.
+- `metrics.py` — MEASUREMENT layer. Pure measurement functions (depth,
+  knee alignment, torso control, symmetry, depth consistency); produces
+  `MetricResult` (value + `MetricValidity`), never a judgment.
+- `rules.py` — RULE layer. Converts a `MetricResult` into a `RuleResult`
+  (`FormStatus`) against a calibrated threshold from `FormConfig`. One
+  shared helper (`_threshold_rule`) is the single place that enforces "a
+  NOT_ASSESSABLE/INVALID metric never becomes a judgment."
+- `scoring.py` — SCORING layer. Normalizes a `RuleResult` into a 0-100
+  component score (continuous linear falloff between the GOOD threshold
+  and a configured worst-case reference) and aggregates multiple component
+  scores fairly (NOT_ASSESSABLE components excluded from the denominator,
+  never treated as 0; returns `None` — not 0 — when nothing is assessable).
+- `feedback.py` — FEEDBACK layer. Deterministic, template-based text tied
+  to the actual `RuleResult` that produced it, plus priority scoring
+  (confidence × deviation magnitude × reps-affected) for PRIMARY/SECONDARY
+  focus selection.
+- `analyzer.py` — orchestrates all four layers per rep and per session,
+  producing the stable `SessionResult` product-output contract.
+- `overlay.py` — developer/evaluation debug overlay extending
+  `exercises/squat/overlay.py` with a form-score/component-status panel.
+
+**Depends on:** `session.types` (`FrameSample`, `SessionRawData`),
+`exercises.squat.rep_counter.RepRecord`, `geometry.normalization`,
+`config.form_config`.
+**Used by:** notebooks; a future backend API.
+
+### 3.5 `cv_engine/formora_cv/session/` — **implemented, Phase 3**
+**Responsibility:** Orchestrates a full video through inference → tracking
+→ geometry → exercise logic, exposing BOTH Phase 2's `RepRecord` list AND
+a typed per-frame trace (`FrameSample`) as `SessionRawData` — the latter
+is what `form/` needs for within-rep measurements (knee-alignment
+trajectory, torso range) that a per-rep summary alone can't provide.
+`video_pipeline.py`'s `run_squat_session()` is a behavior-preserving
+extraction of the frame-processing loop `notebooks/04_squat_rep_counting.ipynb`
+had duplicated inline — see `docs/DECISIONS.md` D015.
+
+**Depends on:** inference, tracking, geometry, exercises/squat.
+**Used by:** `form/` (via notebooks); a future backend API.
 
 ### 3.6 `cv_engine/formora_cv/config/`
 **Responsibility:** Centralized, versioned configuration — model paths,

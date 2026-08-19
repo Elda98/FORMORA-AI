@@ -1,10 +1,10 @@
 # FORMORA AI — Capstone Rubric Mapping
 
-Status: Phase 2 complete (pose inference + video tracking + squat
-geometry/movement analytics/rep counting). This document defines HOW each
-deliverable will be satisfied and what evidence proves it. See status notes
-inline and the summary table at the end for current per-deliverable
-progress — most work is still ahead.
+Status: Phase 3 complete (pose inference + video tracking + squat
+geometry/movement analytics/rep counting + form metrics/scoring/feedback).
+This document defines HOW each deliverable will be satisfied and what
+evidence proves it. See status notes inline and the summary table at the
+end for current per-deliverable progress — most work is still ahead.
 Last updated: 2026-08-19
 
 Rubric total: 100 points across 6 categories.
@@ -46,19 +46,24 @@ at least several real human images.
 
 ## 2. Real-World Solution & Video Analytics — 25 points
 
-**Status: substantially satisfied (Phase 2) — still not formally claimed
-complete.** Real video processing + Ultralytics ByteTrack tracking (Phase
-1) plus real squat movement analytics on top of it (Phase 2): geometry
-signals, a calibrated state machine, and a repetition counter achieving
-100% exact-match accuracy against manually verified ground truth on a
-2-video evaluation set (see `docs/PHASE_02_RESULTS.md` §7). What's still
-open before calling this deliverable fully complete: evaluation breadth
-(2 videos, same creator/style, is a real but narrow evidence base — see
-`docs/PHASE_02_RESULTS.md` §11 Known limitations) and the form-analysis
-layer is explicitly NOT part of this deliverable's scope (see Phase 2's
-form-analysis boundary, `docs/DECISIONS.md` D014) — this deliverable is
-about analytics/tracking, which is now real and evidenced, not about form
-quality judgment.
+**Status: substantially strengthened (Phase 2 + Phase 3) — still not
+formally claimed complete (not 25/25).** Real video processing +
+Ultralytics ByteTrack tracking (Phase 1), real squat movement analytics
+(Phase 2: geometry signals, calibrated state machine, repetition counter —
+100% exact-match rep-count accuracy on a 2-video set), and now real
+form-quality analytics on top of that (Phase 3: calibrated depth/knee-
+alignment/torso-control/symmetry metrics, a transparent weighted Form
+Score, and prioritized feedback — see `docs/PHASE_03_RESULTS.md` §7-8 for
+real session results and an 8-rep ground-truth comparison). **What's still
+open before calling this deliverable fully complete:** evaluation breadth
+remains the central gap and is now better quantified, not just flagged —
+of the 6 videos Phase 3 attempted, only 2 produced counted reps at all (the
+other 4 either failed Phase 2's rep-detection thresholds on
+out-of-distribution footage, or had front-view framing too tight to
+support full-body metrics — see `docs/FORM_ERROR_ANALYSIS.md`). A real,
+disclosed measurement-reliability issue (symmetry values implausible on
+the side/near-side camera view despite passing its data-sufficiency gate)
+was found and documented rather than hidden or patched without evidence.
 
 **Requirement:** Real video/image-stream processing; tracking or an
 Ultralytics analytics solution.
@@ -210,11 +215,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 2) |
+| # | Deliverable | Points | Status (after Phase 3) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
-| 2 | Real-World Solution & Video Analytics | 25 | **Substantially satisfied** — real video+tracking+movement analytics+rep counting proven (100% exact-match on 2-video eval set); evaluation breadth is a documented limitation |
+| 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation |
 | 3 | Model Evaluation | 25 | Not started — approach defined |
 | 4 | Custom Data & Training | 15 | Not started — dataset candidates re-verified, still need manual license/format check before download |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
-| 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2 docs and evidence complete |
+| 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete |

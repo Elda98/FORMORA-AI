@@ -299,6 +299,100 @@ new module that interprets these technical fields.
 
 ---
 
+## 2026-08-19 — D015: `session/` built in Phase 3 to expose a typed per-frame trace
+
+**Decision:** Built `cv_engine/formora_cv/session/` (`FrameSample`,
+`SessionRawData`, `run_squat_session()`) in Phase 3 by extracting
+`notebooks/04_squat_rep_counting.ipynb`'s inline video-processing loop —
+earlier than originally planned (`docs/ARCHITECTURE.md` had it as a later,
+API-facing module).
+
+**Why:** Phase 3's form metrics (knee-alignment trajectory within a rep,
+torso range across a rep) need the per-frame signal history, not just
+Phase 2's per-rep `RepRecord` summary. That per-frame data already existed
+transiently inside notebook 04's loop but was never exposed as a reusable
+artifact. Extracting it verbatim (no behavior change) avoids duplicating
+the loop a second time in notebook 05.
+
+**Consequence:** Verified behavior-preserving via a regression test
+(`test_run_squat_session_real_video_matches_known_rep_count`) — the
+extracted function reproduces Phase 2's exact 2-rep result on
+`squat_kettlebell_goblet.webm`.
+
+---
+
+## 2026-08-19 — D016: Form analysis lives in a new top-level `form/` module, not inside `exercises/squat/`
+
+**Decision:** `rules.py`/`scoring.py`/`feedback.py` — originally sketched
+in `docs/ARCHITECTURE.md` §3.4 as living inside `exercises/squat/` — were
+built instead as a new top-level `cv_engine/formora_cv/form/` module.
+
+**Why:** `exercises/squat/`'s job is recognizing *what movement happened*
+(phase, rep boundaries) — exercise-specific by nature. Form analysis's
+MEASUREMENT→RULE→SCORE→FEEDBACK pipeline structure (validity gating,
+threshold rules, fair weighted scoring, prioritized feedback) is largely
+exercise-agnostic; only the metric *definitions* inside `form/metrics.py`
+are squat-specific. Separating them means a future second exercise
+(push-up, etc.) only needs its own state machine/rep counter — it can
+reuse `form/`'s rule/score/feedback machinery by adding new metric
+functions, not rebuilding the whole layer.
+
+**Consequence:** `docs/ARCHITECTURE.md` §3.4/§3.4a updated to reflect this
+as a deliberate revision of the original plan, not an inconsistency.
+
+---
+
+## 2026-08-19 — D017: Depth/torso thresholds corrected after checking placeholders against real data
+
+**Decision:** Two Phase 3 threshold placeholders were replaced after
+running real data through them revealed they were uninformative or
+miscalibrated: `depth_target_knee_angle_deg` (100° → 40°) and
+`torso_control_good_tolerance_deg` (15° → 30°).
+
+**Why:** The 100° depth placeholder was looser than Phase 2's own
+rep-counting cutoff (42°), so every counted rep trivially satisfied it —
+unable to ever flag a real depth issue. The 15° torso placeholder flagged
+100% of real reps, revealed on inspection to be uninformed by the specific
+exercise's real kinematics (a racked/held-weight squat inherently involves
+more torso lean than bodyweight) rather than evidence of poor control.
+Both were caught by the same discipline established in Phase 2
+(`docs/SQUAT_CALIBRATION.md`'s corrections): propose from data, then
+validate the proposal actually produces sensible output before trusting
+it.
+
+**Consequence:** See `docs/FORM_CALIBRATION.md` Part C for the full
+evidence and reasoning, including the disclosed limitation that both
+corrected thresholds are calibrated only against real GOOD examples — no
+real negative (genuinely poor depth/torso) example exists yet to confirm
+they also correctly catch a real bad case.
+
+---
+
+## 2026-08-19 — D018: Symmetry disagreement documented, not patched reactively
+
+**Decision:** When the real goblet-squat session's symmetry metric
+produced implausibly large values (43-44°, versus 4-7° for the other
+session) despite passing the `MetricValidity` data-sufficiency gate, the
+response was to document this as a disclosed limitation
+(`docs/FORM_ERROR_ANALYSIS.md`) rather than immediately retuning
+`symmetry_min_dual_side_fraction` or adding a new gate.
+
+**Why:** Two data points (one video's 2 reps) is not enough evidence to
+safely recalibrate a validity gate without risking overfitting to this
+specific pair of videos. The gate itself (dual-side visibility) worked
+exactly as designed — the deeper issue (camera-perspective foreshortening
+making a technically-visible far leg's angle unreliable) is a different,
+not-yet-solved problem that needs more real data to address properly.
+
+**Consequence:** `symmetry_good_tolerance_deg`/`symmetry_min_dual_side_fraction`
+remain unchanged placeholders. The manual ground-truth review
+(`data/evaluation/form_ground_truth.csv`) overrides the system's symmetry
+label for these 2 reps to NOT_ASSESSABLE with an explicit reviewer note —
+a real, disclosed disagreement used as genuine evaluation signal rather
+than smoothed over.
+
+---
+
 ## Deferred decisions (explicitly NOT made yet)
 
 These are intentionally left open until the relevant phase, and must not be
