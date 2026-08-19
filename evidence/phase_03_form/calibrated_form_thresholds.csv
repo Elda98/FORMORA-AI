@@ -1,0 +1,6 @@
+parameter,value,evidence
+depth_target_knee_angle_deg,40.0,just above observed max minimum-knee-angle across 8 real reps
+depth_worst_case_knee_angle_deg,42.0,Phase 2 state-machine bottom threshold (natural upper bound)
+torso_control_good_tolerance_deg,30.0,above observed max peak deviation across 8 real reps (loaded-squat exercise)
+knee_alignment_good_tolerance,0.16,just above observed max across 8 real reps
+symmetry_good_tolerance_deg,8.0,"UNCHANGED placeholder -- insufficient dual-side real data this phase, see docs/FORM_CALIBRATION.md"

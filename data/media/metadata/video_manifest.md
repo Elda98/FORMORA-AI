@@ -1,4 +1,4 @@
-# Acquired Squat Video Manifest (Phase 1 + Phase 2)
+# Acquired Squat Video Manifest (Phase 1 + Phase 2 + Phase 3)
 
 Downloaded 2026-08-19 from Wikimedia Commons via its public MediaWiki API
 (`commons.wikimedia.org/w/api.php`, no authentication/API key required).
@@ -64,6 +64,25 @@ per `docs/MEDIA_RESEARCH.md`).
 - **Camera angle:** side view (confirmed both by the title AND by visual review of a sampled frame-grid contact sheet — see `docs/SQUAT_CALIBRATION.md`), single subject, kettlebell racked squat, outdoor beach setting
 - **Body coverage:** full body visible throughout
 - **Suitability for pose estimation:** **Primary Phase 2 calibration video** — 6 clear, complete, well-spaced squat cycles confirmed both visually and via independently-computed knee-angle/hip-depth signals agreeing with each other. Stable fixed camera, consistent lighting (backlit/silhouette — sharp edges, low internal-detail visibility, a documented characteristic not a defect).
+
+### 6. `squat_kneemotion_valid.ogv` (added Phase 3)
+- **Source page:** https://commons.wikimedia.org/wiki/File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S1.ogv
+- **Direct file:** https://upload.wikimedia.org/wikipedia/commons/8/8f/Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S1.ogv
+- **Creator:** Ageberg E, Bennell K, Hunt M, Simic M, Roos E, Creaby M — supplementary video from a peer-reviewed clinical study, *BMC Musculoskeletal Disorders* 2010, DOI 10.1186/1471-2474-11-265
+- **License:** CC BY 2.0 — attribution required
+- **Measured:** codec theora, 640×480, 25 fps, 16.72 s, 1,104,721 bytes
+- **Orientation:** landscape
+- **Camera angle:** genuine FRONT view (confirmed by frame-grid review) — the only front-view candidate found across two acquisition passes
+- **Body coverage:** tightly cropped to mid-torso-through-feet ONLY — no shoulders, minimal hip visible in any frame
+- **Suitability for pose estimation:** Single-limb (unilateral) mini-squat, not the bilateral squat FORMORA targets. Used specifically for front-view knee-alignment error analysis (docs/FORM_ERROR_ANALYSIS.md), not for rep-counting/full-form evaluation — the tight crop makes shoulder-dependent metrics (torso control) inherently NOT_ASSESSABLE regardless of pipeline quality.
+
+### 7. `squat_kneemotion_deviated.ogv` (added Phase 3)
+- **Source page:** https://commons.wikimedia.org/wiki/File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S2.ogv
+- **Direct file:** https://upload.wikimedia.org/wikipedia/commons/5/5f/Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S2.ogv
+- **Creator/license:** same study/authors as above, CC BY 2.0
+- **Measured:** codec theora, 640×480, 25 fps, 16.16 s, 1,052,098 bytes
+- **Content:** companion clip visibly showing the medial-collapse ("knee-medial-to-foot") case for contrast against the S1 clip's clean knee track
+- **Suitability:** same framing constraints and use as `squat_kneemotion_valid.ogv` above
 
 ## Not used from this research pass
 

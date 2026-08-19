@@ -14,6 +14,10 @@ strictly require it.
 | `squat_half_squat_cdc.webm` | U.S. CDC | Public Domain | https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Half_squat.webm |
 | `squat_kettlebell_goblet.webm` | Taco Fleur / Cavemantraining.com | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kettlebell_Goblet_Squat.webm |
 | `squat_kettlebell_racked_side.webm` (Phase 2) | Taco Fleur / Cavemantraining.com | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm |
+| `squat_kneemotion_valid.ogv` (Phase 3) | Ageberg, Bennell, Hunt, Simic, Roos, Creaby (BMC Musculoskeletal Disorders 2010) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S1.ogv |
+| `squat_kneemotion_deviated.ogv` (Phase 3) | Same authors as above | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Validity-and-inter-rater-reliability-of-medio-lateral-knee-motion-observed-during-a-single-limb-1471-2474-11-265-S2.ogv |
+| `squat_powerlifting_competition.webm` (Phase 3, downloaded but unused — see docs/MEDIA_RESEARCH.md) | SrA Haiden Morris / U.S. Air Force | Public Domain | https://commons.wikimedia.org/wiki/File:2025_Skelton_Gym_Powerlifting_Competition_(977548).webm |
+| `squat_dragoon_week_portrait.webm` (Phase 3, downloaded but unused — see docs/MEDIA_RESEARCH.md) | 1st Sgt. Jacob Connor / U.S. Army | Public Domain | https://commons.wikimedia.org/wiki/File:Dragoon_Week_2025_Weightlifting_Competition_(963715).webm |
 
 ## Images (`data/images/raw/`)
 

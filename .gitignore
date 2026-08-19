@@ -39,6 +39,7 @@ data/evaluation/*
 !data/processed/.gitkeep
 !data/demo/.gitkeep
 !data/evaluation/.gitkeep
+!data/evaluation/form_ground_truth.csv
 data/media/raw/*
 data/media/processed/*
 !data/media/raw/.gitkeep
@@ -66,6 +67,9 @@ runs/
 
 # --- Jupyter kernel/runtime data (local machine-specific, not portable) ---
 .jupyter/
+
+# --- Local session/tooling state (not project content) ---
+.claude/
 
 # --- OS / editor ---
 .DS_Store

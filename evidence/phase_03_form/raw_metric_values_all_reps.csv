@@ -1,0 +1,9 @@
+video,rep_number,depth_value,depth_validity,knee_alignment_value,knee_alignment_validity,torso_value,torso_validity,symmetry_value,symmetry_validity
+squat_kettlebell_racked_side.webm,1,37.98306953744678,valid,0.12134180699424743,valid,23.205096188707202,valid,4.298795289328239,valid
+squat_kettlebell_racked_side.webm,2,38.27748245602908,valid,0.1187632689499552,valid,22.03086474176354,valid,5.094114739864385,valid
+squat_kettlebell_racked_side.webm,3,36.6133441842462,valid,0.13599090794118007,valid,20.99967213432522,valid,3.722502861122407,valid
+squat_kettlebell_racked_side.webm,4,37.2478098564592,valid,0.12601506552534572,valid,20.504559808006064,valid,5.859078361628453,valid
+squat_kettlebell_racked_side.webm,5,34.81394505452921,valid,0.11919970594682956,valid,25.66057540157164,valid,6.71103828366865,valid
+squat_kettlebell_racked_side.webm,6,35.91757039375435,valid,0.11721123792888656,valid,21.684491144514112,valid,6.35211231603078,valid
+squat_kettlebell_goblet.webm,1,35.76610083298333,valid,0.053010709436993764,valid,37.193475901539124,valid,44.16055943734068,valid
+squat_kettlebell_goblet.webm,2,39.933710940368385,valid,0.05966366509748327,valid,36.56018621115991,valid,43.52438511627177,valid

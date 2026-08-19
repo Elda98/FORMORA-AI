@@ -1,0 +1,5 @@
+metric,agreement,agreement_pct,precision,recall,f1,note
+depth,8/8,100.0,,,,only {'GOOD'} present in ground truth -- P/R/F1 not meaningful on a single-class sample (project brief §17)
+knee_alignment,8/8,100.0,,,,only {'GOOD'} present in ground truth -- P/R/F1 not meaningful on a single-class sample (project brief §17)
+torso_control,8/8,100.0,1.0,1.0,1.0,"8 reps, both GOOD and NEEDS_ATTENTION present in ground truth"
+symmetry,6/8,75.0,,,,"only {'GOOD', 'NOT_ASSESSABLE'} present in ground truth -- P/R/F1 not meaningful on a single-class sample (project brief §17)"
