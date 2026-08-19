@@ -16,7 +16,7 @@ import numpy as np
 
 from ..exceptions import InputNotFoundError, UnreadableMediaError, UnsupportedInputError
 
-SUPPORTED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".avi", ".mov", ".mkv"}
+SUPPORTED_VIDEO_EXTENSIONS = {".mp4", ".webm", ".avi", ".mov", ".mkv", ".ogv"}
 
 
 @dataclass(frozen=True)
