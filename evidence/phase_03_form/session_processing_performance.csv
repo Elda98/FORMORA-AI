@@ -1,7 +1,7 @@
 video,frames,reps,elapsed_s,fps,source_fps,resolution
-squat_kettlebell_racked_side.webm,1524,6,256.8,5.93,30.0,640x480
-squat_kettlebell_goblet.webm,576,2,134.5,4.28,25.0,640x480
-squat_demo_proper_form.webm,1579,0,312.6,5.05,29.97,960x540
-squat_half_squat_cdc.webm,2354,0,294.5,7.99,29.97,320x240
-squat_kneemotion_valid.ogv,418,0,46.2,9.05,25.0,640x480
-squat_kneemotion_deviated.ogv,404,0,45.2,8.93,25.0,640x480
+squat_kettlebell_racked_side.webm,1524,6,124.8,12.21,30.0,640x480
+squat_kettlebell_goblet.webm,576,2,57.9,9.95,25.0,640x480
+squat_demo_proper_form.webm,1579,0,130.6,12.09,29.97,960x540
+squat_half_squat_cdc.webm,2354,0,210.0,11.21,29.97,320x240
+squat_kneemotion_valid.ogv,418,0,36.3,11.52,25.0,640x480
+squat_kneemotion_deviated.ogv,404,0,34.6,11.68,25.0,640x480

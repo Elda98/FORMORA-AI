@@ -4,3 +4,5 @@ depth_worst_case_knee_angle_deg,42.0,Phase 2 state-machine bottom threshold (nat
 torso_control_good_tolerance_deg,30.0,above observed max peak deviation across 8 real reps (loaded-squat exercise)
 knee_alignment_good_tolerance,0.16,just above observed max across 8 real reps
 symmetry_good_tolerance_deg,8.0,"UNCHANGED placeholder -- insufficient dual-side real data this phase, see docs/FORM_CALIBRATION.md"
+symmetry_camera_view_reliable,False,"CORRECTIVE PASS: False by default -- side/near-side view proven unreliable for symmetry (43-44 deg implausible values, see docs/FORM_ERROR_ANALYSIS.md §4); symmetry is NOT_ASSESSABLE unless a verified-reliable view is implemented"
+minimum_assessable_components,3,CORRECTIVE PASS: Form Score evidence-sufficiency gate -- fewer than 3 of 5 assessable components returns NOT_AVAILABLE instead of a number
