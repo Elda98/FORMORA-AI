@@ -1,11 +1,12 @@
 # FORMORA AI — Capstone Rubric Mapping
 
 Status: Phase 3 complete (pose inference + video tracking + squat
-geometry/movement analytics/rep counting + form metrics/scoring/feedback).
-This document defines HOW each deliverable will be satisfied and what
-evidence proves it. See status notes inline and the summary table at the
-end for current per-deliverable progress — most work is still ahead.
-Last updated: 2026-08-19
+geometry/movement analytics/rep counting + form metrics/scoring/feedback),
+plus its corrective pass. Phase 4A (dataset audit + pretrained-baseline
+evaluation) complete. This document defines HOW each deliverable will be
+satisfied and what evidence proves it. See status notes inline and the
+summary table at the end for current per-deliverable progress — most work
+is still ahead. Last updated: 2026-08-20
 
 Rubric total: 100 points across 6 categories.
 
@@ -111,6 +112,21 @@ the source video), and produces a viewable annotated output.
 
 ## 3. Model Evaluation — 25 points
 
+**Status (Phase 4A, 2026-08-20): BASELINE EVALUATION EVIDENCE PRODUCED —
+not claimed complete (not 25/25).** `model.val()` was run against the real,
+verified, held-out COCO-Pose `val2017` split (2,346 images) using the exact
+`yolo26n-pose.pt` checkpoint already deployed in the product pipeline. Real
+metrics were captured under their actual Ultralytics API names (never
+invented) — see `docs/PHASE_04A_RESULTS.md` for the exact numbers and
+`evidence/phase_04_model/` for raw output. Real failure examples were
+inspected (detection-count mismatches on a 200-image sample, visualized).
+**What's still open:** this evaluates general human-pose accuracy, not
+squat-specific accuracy — a squat-specific held-out evaluation (once
+Exercise-Pose/SquatDetect become accessible, `docs/DATASET_AUDIT.md` §8) is
+needed before this deliverable is complete, and confidence/IoU thresholds
+for the product's live inference path remain carried forward from Phase 1,
+not newly tuned/justified this phase (`docs/MODEL_EVALUATION_PLAN.md` §4).
+
 **Requirement:** Real model validation; concrete evaluation metrics; error
 analysis; confidence/IoU threshold reasoning.
 
@@ -124,55 +140,80 @@ library defaults without comment. Error analysis reviews false
 negatives/positives and failure frames (occlusion, unusual angles, motion
 blur).
 
-**Exact API/function:** `model.val(data=..., conf=..., iou=...)` invoked
-from `notebooks/06_model_evaluation.ipynb`; results parsed and plotted with
-Matplotlib.
+**Exact API/function:** `model.val(data='coco-pose.yaml', split='val', device='cpu')`
+invoked from `notebooks/07_model_baseline_evaluation.ipynb` (renumbered
+from the originally planned `06_model_evaluation.ipynb` — notebook 05 was
+already used for Phase 3's form analysis, and notebook 06 for Phase 4A's
+dataset audit); results parsed and plotted with Matplotlib.
 
-**Evidence:** Captured `model.val()` console output, metrics tables, PR
-curves / confusion-adjacent plots, a written failure-mode analysis with
-example failure frames.
+**Evidence:** Real, executed `model.val()` output — see
+`evidence/phase_04_model/baseline_metrics.json`/`.csv`, real failure
+examples in `baseline_detection_count_mismatch_sample.csv` and
+`baseline_failure_examples.jpg`, reproducibility manifest in
+`experiment_manifest.json`.
 
-**Expected artifact:** `evidence/phase_06_evaluation/` — metrics JSON/CSV,
-plots (PNG), the executed notebook, a short written analysis section.
+**Expected artifact:** `evidence/phase_04_model/` (superseding the
+originally planned `evidence/phase_06_evaluation/` path — see
+`docs/EVIDENCE_MATRIX.md`) — metrics JSON/CSV, plots (PNG/JPG), the
+executed notebook, a written analysis section (`docs/PHASE_04A_RESULTS.md`).
 
-**Acceptance criteria:** Metrics are real numbers produced by an actual
-`model.val()` run (never invented), at least 3 concrete failure examples are
-shown and explained, and the chosen confidence/IoU operating point is
-justified with a stated tradeoff rationale.
+**Acceptance criteria status:** Metrics are real numbers from an actual
+`model.val()` run — **met**. Failure examples shown and explained — **met**
+(real detection-count-mismatch sample, not manufactured). Confidence/IoU
+operating point justified with a tradeoff rationale — **not yet met**:
+`docs/MODEL_EVALUATION_PLAN.md` §4 documents candidate values and why they
+aren't finalized, which is short of a validated justification; this
+requires a squat-specific validation set that doesn't exist yet.
 
 ---
 
 ## 4. Custom Data & Training — 15 points
+
+**Status (Phase 4A, 2026-08-20): NOT STARTED.** No training points are
+claimed for planning work. `models/trained/` remains empty. This is
+correct and expected at this stage — see `docs/CUSTOM_TRAINING_PLAN.md`
+for what is planned and, most importantly, for the concrete blocker
+preventing it from starting: Exercise-Pose and SquatDetect (the selected
+primary/secondary datasets, license and image counts re-verified this
+phase — `docs/DATASET_AUDIT.md` §3.2-3.3) cannot be downloaded without a
+Roboflow account and API key, which this environment does not have.
 
 **Requirement:** Real custom training on a real dataset; training
 configuration and analysis.
 
 **FORMORA implementation:** Fine-tune/train a YOLO Pose model on a real,
 license-verified dataset relevant to squat/exercise pose (see
-`docs/DATASET_RESEARCH.md` for candidates and final selection). Training run
-with a documented configuration (epochs, image size, batch size, optimizer,
-augmentation) appropriate to available CPU-only hardware (see
-`docs/PROJECT_BLUEPRINT.md` §Environment for the no-GPU constraint and its
-effect on scope: fewer epochs / smaller subset / transfer learning from
-pretrained COCO-Pose weights rather than training from scratch).
+`docs/DATASET_AUDIT.md` for the re-verified candidates and selection
+rationale, superseding `docs/DATASET_RESEARCH.md`'s Phase 0 findings where
+they conflict). Training run with a documented configuration (epochs, image
+size, batch size, optimizer, augmentation) appropriate to available
+CPU-only hardware (see `docs/PROJECT_BLUEPRINT.md` §Environment for the
+no-GPU constraint and its effect on scope: fewer epochs / smaller subset /
+transfer learning from pretrained COCO-Pose weights rather than training
+from scratch). Full planned configuration: `docs/CUSTOM_TRAINING_PLAN.md`.
 
-**Exact API/function:** `model.train(data=..., epochs=..., imgsz=..., ...)`
-invoked from `notebooks/05_custom_training.ipynb` and/or
-`scripts/train.py`.
+**Exact API/function (planned, not yet invoked):** `model.train(data=..., epochs=..., imgsz=..., ...)`
+— to be invoked from a future `notebooks/08_custom_training.ipynb` and/or
+`scripts/train.py` (renumbered from the originally planned
+`05_custom_training.ipynb`, which conflicts with Phase 3's form-analysis
+notebook).
 
-**Evidence:** Training logs (loss curves, per-epoch metrics), `results.png`/
-`results.csv` from Ultralytics, the resulting `best.pt` weights (stored
-locally, not committed to Git — see `.gitignore`), and a short written
-analysis of what the training run shows (convergence behavior, over/under-
-fitting signs, comparison to pretrained baseline).
+**Evidence (planned, not yet produced):** Training logs (loss curves,
+per-epoch metrics), `results.png`/`results.csv` from Ultralytics, the
+resulting `best.pt` weights (stored locally, not committed to Git — see
+`.gitignore`), and a short written analysis of what the training run shows
+(convergence behavior, over/under-fitting signs, comparison to the
+pretrained baseline established in `docs/PHASE_04A_RESULTS.md`).
 
-**Expected artifact:** `evidence/phase_05_training/` — logs, curve plots,
-config file used, written analysis.
+**Expected artifact:** `evidence/phase_04_model/` (same evidence root as
+Deliverable 3's baseline, so the two remain directly comparable; supersedes
+the originally planned `evidence/phase_05_training/` path).
 
-**Acceptance criteria:** A real training job is executed to completion (or
-deliberately early-stopped with justification) on real labeled data with a
-verified license; resulting metrics are compared, honestly, against the
-pretrained baseline.
+**Acceptance criteria:** Not evaluated — no training has occurred to
+evaluate against. Will require: a real training job executed to completion
+(or deliberately early-stopped with justification) on real labeled data
+with a verified license; resulting metrics compared, honestly, against the
+pretrained baseline this phase established.
 
 ---
 
@@ -229,11 +270,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 3 corrective pass) |
+| # | Deliverable | Points | Status (after Phase 4A) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
 | 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison, see caveat in `docs/PHASE_03_RESULTS.md` §8); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation; the calibrated thresholds now ship as the library's actual default (`DEFAULT_FORM_CONFIG`), not just a notebook artifact — see corrective-pass note above |
-| 3 | Model Evaluation | 25 | Not started — approach defined |
-| 4 | Custom Data & Training | 15 | Not started — dataset candidates re-verified, still need manual license/format check before download |
+| 3 | Model Evaluation | 25 | **Baseline evaluation evidence produced** — real `model.val()` run on real, verified, held-out COCO-Pose val2017 (2,346 images), real metrics captured under actual API names, real failure examples inspected; not yet squat-specific, not yet a justified confidence/IoU operating point — see `docs/PHASE_04A_RESULTS.md` |
+| 4 | Custom Data & Training | 15 | **Not started** — dataset candidates re-verified against live sources (image counts, license, annotation type directly confirmed, upgraded from Phase 0's search-snippet sourcing); blocked on Roboflow account/API-key access, a concrete and actionable blocker, not a vague one — see `docs/DATASET_AUDIT.md` §8 |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
 | 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete; corrective-pass audit findings reconciled |

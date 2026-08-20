@@ -1,7 +1,8 @@
 # FORMORA AI — Evidence Matrix
 
-Status: Phase 3 (form metrics, calibrated rules, Form Score, feedback)
-evidence captured. Last updated: 2026-08-19
+Status: Phase 3 (form metrics, calibrated rules, Form Score, feedback) and
+Phase 4A (dataset audit + pretrained-baseline evaluation) evidence
+captured. Last updated: 2026-08-20
 
 Every row must eventually point to a real, inspectable artifact — not a
 claim in this table. This table is updated as each phase completes; rows
@@ -16,7 +17,13 @@ scoring + feedback into one phase, evidenced under
 `evidence/phase_03_form/` (notebook `05_form_analysis.ipynb`). The
 original plan's separate `phase_03_rep_count/phase_04_form` folders were
 never used — rows for them below are marked superseded rather than
-deleted, so the history stays visible.
+deleted, so the history stays visible. Similarly, Phase 4A (dataset audit +
+baseline evaluation) uses `notebooks/06_dataset_audit.ipynb` and
+`notebooks/07_model_baseline_evaluation.ipynb` and evidences into
+`evidence/phase_04_model/` — not the originally planned
+`06_model_evaluation.ipynb`/`05_custom_training.ipynb` and
+`phase_06_evaluation/phase_05_training` folders, which are marked
+superseded below rather than deleted.
 
 | Evidence folder | Capstone deliverable | What it must contain | Status |
 |---|---|---|---|
@@ -27,10 +34,11 @@ deleted, so the history stays visible.
 | `evidence/phase_03_form/` | Real-World Solution & Video Analytics | Executed `05_form_analysis.ipynb` (corrective-pass re-execution, 2026-08-20), calibration histograms, rep-level form results, ground-truth comparison, annotated form-debug video | **Satisfied (form-quality layer)** — real Form Scores (100.0, 88.5) on the 2-session evaluation set using the shipped `DEFAULT_FORM_CONFIG` (no notebook-local override), 8-rep ground-truth comparison (depth/knee 100%, torso 100% — n=8, single-source, non-blinded, see caveat in `docs/PHASE_03_RESULTS.md` §8 — symmetry 25%, expected post-corrective-pass since symmetry is now gated `NOT_ASSESSABLE` by default). Evaluation breadth (2 sessions, 4 of 6 Phase 3 videos produced 0 reps) remains a disclosed limitation, not the full 25-pt deliverable |
 | ~~`evidence/phase_03_rep_count/`~~ | ~~Real-World Solution & Video Analytics~~ | — | **Superseded** — rep counting evidence is under `evidence/phase_02_movement/` instead (see numbering note) |
 | ~~`evidence/phase_04_form/`~~ | ~~Real-World Solution & Video Analytics~~ | — | **Superseded** — form-analysis evidence is under `evidence/phase_03_form/` instead |
-| `evidence/phase_05_training/` | Custom Data & Training | Training logs, loss/metric curves, `results.csv`/`results.png`, config used, written analysis | Not started — dataset selection still pending manual license/format verification (`docs/DATASET_RESEARCH.md`) |
-| `evidence/phase_06_evaluation/` | Model Evaluation | `model.val()` output, metrics table, plots, failure-case analysis (≥3 examples) | Not started |
+| `evidence/phase_04_model/` | Model Evaluation | Executed `06_dataset_audit.ipynb` + `07_model_baseline_evaluation.ipynb`, real `model.val()` metrics, real failure examples, reproducibility manifest | **Satisfied (baseline layer)** — real `model.val()` run on COCO-Pose val2017 (2,346 images): Box mAP50=0.9034/mAP50-95=0.6632, Pose mAP50=0.8258/mAP50-95=0.5694 (exact figures: `baseline_metrics.json`); 200-image failure sample (143 exact match, 29 under-detected, 28 over-detected), 6 largest mismatches visually inspected. See `docs/PHASE_04A_RESULTS.md`. Not squat-specific — see caveat there |
+| ~~`evidence/phase_05_training/`~~ | ~~Custom Data & Training~~ | — | **Superseded** — same evidence root as Deliverable 3 now, `evidence/phase_04_model/` (kept alongside the baseline for direct comparability once training happens). Not started — blocked on Roboflow account access (`docs/DATASET_AUDIT.md` §8) |
+| ~~`evidence/phase_06_evaluation/`~~ | ~~Model Evaluation~~ | — | **Superseded** — see `evidence/phase_04_model/` above |
 | `evidence/phase_07_deployment/` | Deployment & Export | API request/response logs, ONNX export validation (if completed) | Not started |
-| `docs/*.md` + `README.md` + `git log` | Documentation & Evidence | This documentation suite and commit history | In progress — Phase 0, 1, 2, 3 docs complete |
+| `docs/*.md` + `README.md` + `git log` | Documentation & Evidence | This documentation suite and commit history | In progress — Phase 0, 1, 2, 3, 4A docs complete |
 
 ## Rules for this matrix
 
