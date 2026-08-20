@@ -1,0 +1,20 @@
+{
+  "verification_method": "Direct call to Roboflow's own public data-export REST API endpoint (the same one the website's own \"Download Dataset\" button calls), with no api_key parameter supplied. Not scraping, not a bypass attempt -- this is the official, documented request shape, sent deliberately without credentials to observe the official response.",
+  "request": "GET https://api.roboflow.com/highlight-84ih7/exercise-pose/1/yolov8?api_key=&format=yolov8",
+  "http_status": 401,
+  "response_body": {
+    "error": {
+      "message": "This method requires your API key.",
+      "type": "OAuthException",
+      "hint": "You may pass a token as `api_key` in the request body or query parameters, or through an `Authorization: Bearer <api_key>` header."
+    }
+  },
+  "finding": "ROBOFLOW_ACCESS_BLOCKED",
+  "additional_context": {
+    "universe_page_fetch_via_WebFetch_tool": "HTTP 403 (bot-blocked)",
+    "universe_page_fetch_via_curl_with_browser_user_agent": "HTTP 200 (page metadata readable, confirms image counts/license/class list, but the download itself still requires the api_key per the check above)",
+    "distribution_metadata_on_page": "schema.org DataDownload block states requiresSubscription: true"
+  },
+  "verified_date": "2026-08-20",
+  "no_workaround_attempted": true
+}

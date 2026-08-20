@@ -3,10 +3,11 @@
 Status: Phase 3 complete (pose inference + video tracking + squat
 geometry/movement analytics/rep counting + form metrics/scoring/feedback),
 plus its corrective pass. Phase 4A (dataset audit + pretrained-baseline
-evaluation) complete. This document defines HOW each deliverable will be
-satisfied and what evidence proves it. See status notes inline and the
-summary table at the end for current per-deliverable progress — most work
-is still ahead. Last updated: 2026-08-20
+evaluation) complete. Phase 4A.5 (final custom-training dataset decision)
+complete — training dataset ready for Phase 4B. This document defines HOW
+each deliverable will be satisfied and what evidence proves it. See status
+notes inline and the summary table at the end for current per-deliverable
+progress — most work is still ahead. Last updated: 2026-08-20
 
 Rubric total: 100 points across 6 categories.
 
@@ -169,14 +170,19 @@ requires a squat-specific validation set that doesn't exist yet.
 
 ## 4. Custom Data & Training — 15 points
 
-**Status (Phase 4A, 2026-08-20): NOT STARTED.** No training points are
-claimed for planning work. `models/trained/` remains empty. This is
-correct and expected at this stage — see `docs/CUSTOM_TRAINING_PLAN.md`
-for what is planned and, most importantly, for the concrete blocker
-preventing it from starting: Exercise-Pose and SquatDetect (the selected
-primary/secondary datasets, license and image counts re-verified this
-phase — `docs/DATASET_AUDIT.md` §3.2-3.3) cannot be downloaded without a
-Roboflow account and API key, which this environment does not have.
+**Status (Phase 4A.5, 2026-08-20): NOT STARTED — TRAINING DATASET READY
+FOR PHASE 4B.** No training points are claimed for planning/acquisition
+work. `models/trained/` remains empty. Roboflow access was conclusively
+re-confirmed blocked this phase (an official 401 from Roboflow's own
+data-export API — `docs/CUSTOM_DATASET_DECISION.md` §1) — rather than
+continue waiting on it, this phase researched and verified an accessible
+alternative: **MM-Fit** (Zenodo, CC BY 4.0, no authentication required),
+selected as the primary training dataset after directly downloading and
+inspecting it (squats present in all 21 real sessions, 639 real
+repetitions, a confirmed and defensible keypoint-schema mapping to
+COCO-17). Self-collected data is recommended as a diversity supplement,
+not yet started. See `docs/CUSTOM_DATASET_DECISION.md` for the full
+verification and `docs/CUSTOM_TRAINING_PLAN.md` for the updated plan.
 
 **Requirement:** Real custom training on a real dataset; training
 configuration and analysis.
@@ -270,11 +276,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 4A) |
+| # | Deliverable | Points | Status (after Phase 4A.5) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
 | 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison, see caveat in `docs/PHASE_03_RESULTS.md` §8); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation; the calibrated thresholds now ship as the library's actual default (`DEFAULT_FORM_CONFIG`), not just a notebook artifact — see corrective-pass note above |
 | 3 | Model Evaluation | 25 | **Baseline evaluation evidence produced** — real `model.val()` run on real, verified, held-out COCO-Pose val2017 (2,346 images), real metrics captured under actual API names, real failure examples inspected; not yet squat-specific, not yet a justified confidence/IoU operating point — see `docs/PHASE_04A_RESULTS.md` |
-| 4 | Custom Data & Training | 15 | **Not started** — dataset candidates re-verified against live sources (image counts, license, annotation type directly confirmed, upgraded from Phase 0's search-snippet sourcing); blocked on Roboflow account/API-key access, a concrete and actionable blocker, not a vague one — see `docs/DATASET_AUDIT.md` §8 |
+| 4 | Custom Data & Training | 15 | **Not started — training dataset ready for Phase 4B.** Roboflow conclusively re-confirmed blocked (official 401, not just a page-fetch block); MM-Fit selected and verified as the primary training dataset instead (real download, real inspection — squats in 21/21 sessions, 639 reps, CC BY 4.0, defensible COCO-17 keypoint mapping); self-collection recommended as a diversity supplement, not started — see `docs/CUSTOM_DATASET_DECISION.md` |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
 | 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete; corrective-pass audit findings reconciled |

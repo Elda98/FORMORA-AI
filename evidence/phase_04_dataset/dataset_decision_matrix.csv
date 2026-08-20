@@ -1,0 +1,9 @@
+candidate,legal_20,annotation_quality_20,squat_relevance_20,keypoint_compat_15,diversity_10,size_5,accessibility_5,cpu_feasibility_5,weighted_score,decision
+MM-Fit,10,5,9,7,4,7,9,6,7.35,PRIMARY
+Exercise-Pose (Roboflow),9,5,7,3,4,5,0,7,5.65,BACKUP
+SquatDetect (Roboflow),9,5,6,3,3,3,0,8,5.30,BACKUP
+EC3D,6,4,8,0,4,4,8,2,4.70,REJECTED
+FormCoach,5,3,8,0,6,5,3,3,4.35,REJECTED
+Leeds Sports Pose,3,6,1,4,6,6,5,8,4.15,REJECTED
+TrainingDataPro/pose_estimation,1,4,2,4,5,3,2,6,3.05,REJECTED
+InfiniteRep/InfiniteForm,,,,,,,,,UNVERIFIED,UNVERIFIED

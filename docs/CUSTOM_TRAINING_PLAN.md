@@ -1,41 +1,77 @@
 # FORMORA AI — Custom Training Plan (Deliverable 4)
 
-Status: Phase 4A — **PLANNED SETTINGS ONLY. No training has occurred.**
-`model.train()` was not called anywhere in this phase, including as a
-pilot — Phase 4A's own absolute rule ("do NOT call `model.train()`") was
-read as applying without exception, so even CPU-feasibility estimation
-below is analytical/extrapolated from measured inference speed, not from
-an executed training run. Last updated: 2026-08-20.
+Status: Phase 4A.5 — **PLANNED SETTINGS ONLY. No training has occurred.**
+`model.train()` was not called anywhere in this phase or Phase 4A. Last
+updated: 2026-08-20.
+
+**Superseded by Phase 4A.5:** the dataset selection below (§2) now reflects
+`docs/CUSTOM_DATASET_DECISION.md`'s final decision (MM-Fit primary,
+self-collection recommended as a supplement), not Phase 4A's
+Roboflow-blocked Exercise-Pose/SquatDetect plan. Roboflow access was
+conclusively re-verified blocked this phase (an official 401 from
+Roboflow's own data-export API, not just a page-fetch block) — see
+`docs/CUSTOM_DATASET_DECISION.md` §1. Exercise-Pose/SquatDetect are
+retained as `BACKUP` candidates, to revisit only if Roboflow access is
+ever obtained.
 
 ---
 
-## 1. Current blocker (restated from `docs/DATASET_AUDIT.md` §8)
+## 1. Current blocker — resolved differently than Phase 4A expected
 
-This entire plan is **provisional on dataset access**. Exercise-Pose (602
-images, squat/pushup/pullup, CC BY 4.0) and SquatDetect (194 images,
-squat-focused, CC BY 4.0) are the selected primary/secondary candidates,
-re-verified this phase (license and image counts directly confirmed via
-live page fetch — see `docs/DATASET_AUDIT.md` §3.2-3.3), but **neither can
-be downloaded without a Roboflow account and API key**, which this
-environment does not have. Everything below describes what WOULD be done
-once that blocker is resolved — none of it has been executed.
+Phase 4A treated Roboflow account access as a blocker to wait out. Phase
+4A.5 instead searched for and verified a genuinely accessible alternative
+rather than continuing to wait: **MM-Fit** (Zenodo, CC BY 4.0, no
+authentication required — confirmed by actually downloading it this
+phase). The real remaining blocker is now a SCOPE one, not an ACCESS one:
+MM-Fit's RGB video (needed to actually extract training images) is a
+separate ~39 GB download not yet fetched, and converting its pose format
+(18-joint OpenPose → COCO-17, no native bounding box, no visibility flag)
+requires real engineering — both are documented in detail, planned, but
+not yet executed. See `docs/CUSTOM_DATASET_DECISION.md` for the full
+verification.
 
 ## 2. Selected dataset (planned)
 
-- **Primary:** Exercise-Pose — 602 images, classes `pullup`/`pushup`/`squat`
-  (only the `squat`-labeled subset is directly relevant; the other two
-  classes would need to be filtered out or handled as negative/background
-  examples — exact subset size not yet known, since the dataset has not
-  been downloaded).
-- **Secondary:** SquatDetect — 194 images, single class, squat-focused
-  project scope.
-- **Combined theoretical ceiling:** ≤796 images if every Exercise-Pose
-  image were squat-labeled (it is not — `squat` is 1 of 3 classes, so the
-  real usable count is smaller and currently **UNVERIFIED**).
-- **Expected annotation format:** Roboflow YOLO-Pose export — normalized
-  `class x y w h kpt1_x kpt1_y kpt1_v ...` per `docs/DATASET_AUDIT.md` §4.
-  **Not confirmed compatible with COCO-17 yet** — keypoint schema is the
-  single largest open technical unknown (§3).
+- **Primary:** MM-Fit — 21 real workout sessions, squats present in
+  **all 21** (64 labeled squat sets, 639 real repetitions, ~38,876 frames
+  spanning those sets), CC BY 4.0, confirmed downloadable without
+  authentication (both a direct S3 mirror and the official Zenodo record).
+  2D pose data uses an 18-joint OpenPose-style schema with a standard,
+  well-documented mapping to COCO-17 (drop the "neck" joint, reorder the
+  rest) — real engineering work, not a blocker. No native bounding box or
+  keypoint-visibility flag — both would need to be derived/defaulted, a
+  disclosed annotation-quality limitation, not hidden. Full verification:
+  `docs/CUSTOM_DATASET_DECISION.md` §3-7.
+- **Supplement (recommended, not started):** self-collected data per
+  `docs/SELF_COLLECTION_PROTOCOL.md`, specifically to add the
+  person/camera/setting diversity MM-Fit's single-lab recording cannot
+  provide.
+- **Backup (if Roboflow access is ever obtained):** Exercise-Pose (602
+  images, classes `pullup`/`pushup`/`squat`) and SquatDetect (194 images,
+  squat-focused), both CC BY 4.0, both still blocked as of this phase.
+
+**Expected MM-Fit conversion pipeline (planned, not executed):**
+1. Download the RGB video archive from Zenodo (per-session `.mp4`,
+   confirmed accessible via HTTP HEAD, ~39 GB for all 21 sessions — not
+   downloaded this phase).
+2. Extract frames at a sampled interval (not every frame — avoids
+   near-duplicate-dominated training data) within each session's labeled
+   squat frame ranges (`evidence/phase_04_dataset/mmfit_squat_set_frame_ranges.csv`).
+3. For each extracted frame, look up the corresponding row in
+   `pose_2d.npy`, drop the "neck" joint (index 1), reorder the remaining
+   17 to COCO-17 order.
+4. Derive a bounding box from the keypoint extent (min/max x, y + padding)
+   — disclosed as an approximation, not a human-drawn box.
+5. Assign a default visibility value (uniformly "visible") to every
+   keypoint, since the source data carries no occlusion flag — disclosed,
+   not presented as ground-truth occlusion labeling.
+6. Write YOLO-Pose format label files (`class cx cy w h kpt_x kpt_y kpt_v ...`,
+   normalized) and assemble the `data.yaml` Ultralytics expects.
+7. Split by SESSION (not by frame) into train/val/test, per
+   `docs/CUSTOM_DATASET_DECISION.md` §10.
+
+None of steps 1-7 have been executed. This is the plan Phase 4B would
+follow.
 
 ## 3. Model and pretrained checkpoint
 
@@ -45,15 +81,15 @@ once that blocker is resolved — none of it has been executed.
   instruction).
 - **Starting weights:** the existing pretrained checkpoint (COCO-Pose
   weights), fine-tuned — not trained from scratch. This is the only
-  defensible choice given CPU-only hardware and a dataset in the low
-  hundreds of images (§5).
-- **Keypoint schema decision (from `docs/DATASET_AUDIT.md` §5):** preserve
-  COCO-17 unless the downloaded dataset proves incompatible. If
-  Exercise-Pose/SquatDetect use a custom skeleton with a clean COCO-17
-  mapping, only the mapped subset would be used for fine-tuning; if no
-  clean mapping exists, this plan would need to change to either a
-  custom `kpt_shape` model or be abandoned in favor of a different
-  dataset — **not decided yet, pending real inspection.**
+  defensible choice given CPU-only hardware, regardless of dataset size
+  (§5).
+- **Keypoint schema decision (confirmed, from `docs/CUSTOM_DATASET_DECISION.md` §5):**
+  preserve COCO-17. MM-Fit's 2D pose data uses an 18-joint OpenPose-style
+  schema (confirmed via the dataset authors' own source code and
+  docstrings, not guessed) with a clean, standard, well-documented mapping
+  to COCO-17 — drop the "neck" joint (no COCO-17 equivalent), reorder the
+  remaining 17. This is a real, defensible mapping, not an invented one,
+  and not silently discarding any COCO-17 landmark.
 
 ## 4. Planned training configuration
 
@@ -67,7 +103,7 @@ once that blocker is resolved — none of it has been executed.
 | `device` | `cpu` | No NVIDIA GPU (`docs/PROJECT_BLUEPRINT.md`) |
 | `early stopping` | `patience=15-20` (Ultralytics default is 50; likely shortened given the small dataset's faster expected convergence/overfitting risk) | Avoids wasting CPU time past the point of improvement; exact value to be set from the loss curve, not guessed |
 | `checkpoint strategy` | Save `best.pt` (lowest validation loss) and `last.pt`; store under `models/trained/`, gitignored per existing `.gitignore` convention | Matches existing `models/trained/.gitkeep` scaffolding already in the repo |
-| `train/val/test separation` | Roboflow-provided split if present and leakage-audited (`docs/DATASET_AUDIT.md` §6); if absent or found to leak, a fresh 70/15/15 split would need to be constructed manually, video-aware (no two frames from the same source clip in different splits) | Not yet possible to specify exactly — split sizes are themselves unverified (§8 blocker) |
+| `train/val/test separation` | Session-level split of MM-Fit's 21 sessions (roughly 60/20/20 by session, exact assignment TBD in Phase 4B — `docs/CUSTOM_DATASET_DECISION.md` §10), never a single session's frames split across roles | Session-level (not frame-level) splitting avoids near-duplicate-frame leakage between roles, since consecutive frames within one continuous recording are highly similar |
 
 ## 5. CPU training feasibility — analytical estimate, NOT measured
 
@@ -88,9 +124,14 @@ not a benchmark.**
   CNN-style detectors on CPU, before accounting for data augmentation
   overhead (mosaic augmentation in particular is CPU-bound and can
   dominate wall-clock time at small batch sizes).
-- **Rough order-of-magnitude estimate only:** for a ~600-800 image dataset,
-  batch size 8-16, 30-50 epochs, this suggests a wall-clock range on the
-  order of **low hours to roughly a day** on this CPU-only machine — wide
+- **Rough order-of-magnitude estimate only:** MM-Fit's squat-labeled frame
+  ranges span ~38,876 raw frames (§2) — the actual training set will be a
+  SAMPLED subset of this (not every frame; sampling avoids near-duplicate
+  frames dominating training and directly bounds training time), likely on
+  the order of a few thousand images depending on the sampling interval
+  chosen in Phase 4B. For a dataset in the low thousands of images, batch
+  size 8-16, 30-50 epochs, this suggests a wall-clock range on the
+  order of **several hours to a day or more** on this CPU-only machine — wide
   because augmentation overhead and actual convergence epoch count are
   both unknowns until a real run happens. **This range should not be
   treated as a commitment or a validated figure** — it exists only to
@@ -140,7 +181,31 @@ configuration, random seed (Ultralytics supports `seed=` for
 reproducibility), split file references, timestamp, hardware, and the
 exact command/config used — before results are reported as evidence.
 
-## 8. Explicit non-claims
+## 8. Success / failure criteria (defined before training, not after)
+
+- **SUCCESS:** the fine-tuned model improves Pose mAP50 and/or mAP50-95 on
+  the held-out squat-specific test split relative to the pretrained
+  baseline (`docs/PHASE_04A_RESULTS.md` §8: Pose mAP50=0.8258,
+  mAP50-95=0.5694 on COCO-Pose val2017 — the squat-specific baseline
+  number to actually compare against will itself need to be measured
+  first, since COCO-Pose val2017 is not squat-specific), without an
+  unacceptable regression on the COCO-Pose sanity check (§6.1) — a
+  specific regression threshold is not fixed in advance beyond "not
+  catastrophic," to be judged against the actual observed numbers rather
+  than an arbitrary pre-committed cutoff that real data might make
+  nonsensical.
+- **NEUTRAL:** performance on the held-out squat-specific test split is
+  statistically indistinguishable from (or trivially different than) the
+  baseline — a legitimate, reportable outcome, not a failure to hide.
+- **FAILURE:** the fine-tuned model performs WORSE on the held-out
+  squat-specific test split than the pretrained baseline, and/or shows a
+  large regression on the COCO-Pose sanity check (catastrophic
+  forgetting). **A negative result, honestly documented with real numbers
+  and a real failure analysis, is an acceptable Phase 4B outcome** — this
+  plan does not guarantee improvement, and will not be presented as if it
+  guarantees one.
+
+## 9. Explicit non-claims
 
 - No training has occurred. `models/trained/` remains empty (`.gitkeep`
   only) as of this document.
