@@ -122,7 +122,9 @@ def analyze_session(
         component_scores[name] = statistics.mean(valid_scores) if valid_scores else None
     component_scores["consistency"] = component_score(consistency_rule, config)
 
-    form_score = aggregate_scores(component_scores, config.component_weights)
+    form_score = aggregate_scores(
+        component_scores, config.component_weights, config.minimum_assessable_components
+    )
 
     feedback_items: list[feedback_mod.FeedbackItem] = []
     for name in _COMPONENT_NAMES:

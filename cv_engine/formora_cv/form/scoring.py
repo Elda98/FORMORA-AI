@@ -63,13 +63,22 @@ def component_score(rule: RuleResult, config: FormConfig = DEFAULT_FORM_CONFIG) 
 
 
 def aggregate_scores(
-    scores: dict[str, float | None], weights: dict[str, float]
+    scores: dict[str, float | None],
+    weights: dict[str, float],
+    minimum_assessable_components: int = 1,
 ) -> float | None:
     """Weighted average over only the non-None (assessable) entries.
-    Returns None if every entry is None (no reliable metrics at all).
+    Returns None if every entry is None (no reliable metrics at all), OR if
+    fewer than `minimum_assessable_components` entries are assessable —
+    an evidence-sufficiency gate (see FormConfig.minimum_assessable_components),
+    not a penalty: components that ARE assessable are still averaged
+    exactly as before once the gate is met, and NOT_ASSESSABLE (None)
+    components are never treated as 0 regardless of this gate. Default of
+    1 preserves "any assessable metric produces a score" for callers that
+    don't opt into the gate.
     """
     valid = {name: value for name, value in scores.items() if value is not None}
-    if not valid:
+    if len(valid) < minimum_assessable_components:
         return None
 
     total_weight = sum(weights.get(name, 1.0) for name in valid)

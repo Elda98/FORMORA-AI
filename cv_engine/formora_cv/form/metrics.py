@@ -7,8 +7,12 @@ a side or near-side camera view, consistent with docs/SQUAT_CALIBRATION.md
 Part A. `knee_alignment` specifically measures SAGITTAL-PLANE (forward/
 backward) knee travel relative to the ankle — NOT frontal-plane knee
 valgus/varus (medial knee collapse), which requires a front-facing camera
-that this project's calibration footage does not provide. See
-docs/FORM_CALIBRATION.md and docs/FORM_ERROR_ANALYSIS.md.
+that this project's calibration footage does not provide. `symmetry` is
+gated NOT_ASSESSABLE by default on this same side/near-side view — see
+`measure_symmetry` and `FormConfig.symmetry_camera_view_reliable` — because
+visibility alone does not guarantee a reliable left/right measurement on
+this camera angle. See docs/FORM_CALIBRATION.md and
+docs/FORM_ERROR_ANALYSIS.md.
 """
 
 from __future__ import annotations
@@ -206,7 +210,28 @@ def measure_symmetry(rep_frames: list[FrameSample], config: FormConfig = DEFAULT
     """Only assessable when BOTH sides are reliably visible for a large
     enough fraction of the rep's frames — otherwise NOT_ASSESSABLE. Never
     invents a symmetry value from single-side data.
+
+    Camera-view reliability gate (Phase 3 corrective pass): visibility
+    alone is not sufficient. On a side/near-side camera view (this
+    project's only calibrated/supported view), the far leg's projection is
+    foreshortened differently than the near leg's, which can produce a
+    left/right knee-angle difference large enough to look like a real
+    NEEDS_ATTENTION issue even though both legs individually passed the
+    visibility check — a real, observed artifact, not a hypothetical one
+    (docs/FORM_ERROR_ANALYSIS.md §4). Unless `config.symmetry_camera_view_reliable`
+    is explicitly True, symmetry is reported NOT_ASSESSABLE regardless of
+    dual-side visibility — never presented as a confident measurement (or
+    warning) the pipeline cannot actually stand behind on this view.
     """
+    if not config.symmetry_camera_view_reliable:
+        return MetricResult(
+            "symmetry", None, MetricValidity.NOT_ASSESSABLE, "deg",
+            "camera view not verified reliable for symmetry measurement "
+            "(side/near-side projection can produce implausible left/right "
+            "differences even when both legs are visible — see "
+            "docs/FORM_ERROR_ANALYSIS.md); not a visibility issue",
+        )
+
     movement_frames = [f for f in rep_frames if f.phase in (SquatPhase.DESCENDING, SquatPhase.BOTTOM, SquatPhase.ASCENDING)]
     if not movement_frames:
         return MetricResult("symmetry", None, MetricValidity.NOT_ASSESSABLE, "deg", "no movement-phase frames in this rep")

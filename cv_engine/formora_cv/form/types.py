@@ -99,7 +99,9 @@ class SessionResult:
     exercise: str
     total_reps: int
     analyzed_reps: int
-    form_score: float | None  # None (NOT_AVAILABLE) if zero reliable metrics exist across the whole session
+    form_score: float | None  # None (NOT_AVAILABLE) if zero reliable metrics exist, OR fewer than
+    # FormConfig.minimum_assessable_components components are assessable (evidence-sufficiency gate,
+    # not a penalty — see form/scoring.py::aggregate_scores)
     component_scores: dict[str, float | None]  # e.g. {"depth": 92.0, "symmetry": None, ...}
     primary_focus: FeedbackItem | None
     secondary_focus: FeedbackItem | None
