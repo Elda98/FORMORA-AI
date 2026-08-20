@@ -48,6 +48,12 @@ data/images/raw/*
 !data/images/raw/.gitkeep
 datasets/*
 !datasets/.gitkeep
+data/datasets/raw/*
+data/datasets/processed/*
+data/datasets/evaluation/*
+!data/datasets/raw/.gitkeep
+!data/datasets/processed/.gitkeep
+!data/datasets/evaluation/.gitkeep
 # metadata (manifests, credits, license notes) IS tracked — only raw binaries above are excluded
 
 # --- Model weights (large binaries; see docs/EVIDENCE_MATRIX.md for how results are evidenced instead) ---

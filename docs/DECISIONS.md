@@ -438,6 +438,52 @@ reoccurring. Full writeup: `docs/PHASE_03_RESULTS.md` §17.
 
 ---
 
+## 2026-08-20 — D020: COCO-Pose val2017 selected as the Phase 4A baseline-evaluation dataset, not the blocked squat-specific candidates
+
+**Decision:** `model.val()` for the pretrained-baseline evaluation
+(Deliverable 3) was run against COCO-Pose `val2017` (2,346 images), not
+against Exercise-Pose/SquatDetect.
+
+**Why:** Exercise-Pose and SquatDetect — the selected squat-specific
+training-dataset candidates — cannot be downloaded without a Roboflow
+account/API key this environment does not have (see D021). COCO-Pose,
+by contrast, is fully verified, natively COCO-17-compatible, and directly
+downloadable with no authentication. Running the baseline against it now
+still produces real, useful evidence (general pose accuracy of the exact
+checkpoint FORMORA deploys) rather than waiting on an external blocker to
+produce no evidence at all this phase.
+
+**Consequence:** The Phase 4A baseline (`docs/PHASE_04A_RESULTS.md` §8) is
+explicitly a general-pose baseline, not a squat-specific one. A
+squat-specific validation pass remains required before Deliverable 3 can
+be considered complete, and is documented as open work, not silently
+substituted for by the COCO-Pose numbers.
+
+---
+
+## 2026-08-20 — D021: Custom training blocked on Roboflow account access; not worked around
+
+**Decision:** Deliverable 4 (Custom Training) was not started this phase.
+No attempt was made to bypass the Roboflow authentication requirement
+(e.g., scraping, using an unofficial API, or substituting a different,
+less-verified dataset purely to have "something" to train on).
+
+**Why:** This project's standing rule ("do not download or train on a
+dataset until license and format are checked") requires confirming the
+exact keypoint schema and split composition before training — neither is
+verifiable for Exercise-Pose/SquatDetect without actually downloading them,
+and Roboflow requires an account/API key to do so even for CC-licensed
+public datasets. Creating an account is a real-world action requiring a
+human email address; not something to do silently on the user's behalf.
+
+**Consequence:** `docs/CUSTOM_TRAINING_PLAN.md` documents the full planned
+configuration so that, once the blocker is resolved, training can start
+immediately without re-deriving the plan — but the plan is explicitly
+labeled as unexecuted throughout. See `docs/DATASET_AUDIT.md` §8 for the
+exact next step.
+
+---
+
 ## Deferred decisions (explicitly NOT made yet)
 
 These are intentionally left open until the relevant phase, and must not be
@@ -446,10 +492,13 @@ treated as decided:
 - **Final squat state-machine angle thresholds** — deferred to Phase 3,
   pending calibration against real recorded footage (see
   `docs/PROJECT_BLUEPRINT.md` §5.3).
-- **Final training dataset selection** — candidates listed in
-  `docs/DATASET_RESEARCH.md`, but final choice deferred until licenses/
-  formats are manually verified on the live source pages (several
-  candidates are flagged unverified).
+- **Final training dataset selection** — Exercise-Pose (primary) +
+  SquatDetect (secondary) are the leading candidates as of Phase 4A
+  (`docs/DATASET_AUDIT.md`), with license/image-count now directly
+  verified — but final selection remains deferred until keypoint schema
+  and split composition are confirmed, which requires downloading them,
+  which requires a Roboflow account/API key not available as of Phase 4A
+  (D021).
 - **UI accent color and exact typography** — deferred to frontend
   implementation (Phase 9); `docs/UI_UX_DIRECTION.md` sets direction only.
 - **ONNX export as a hard requirement vs. best-effort** — deployment
