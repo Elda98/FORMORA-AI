@@ -484,6 +484,88 @@ exact next step.
 
 ---
 
+## 2026-08-20 — D022: MM-Fit video acquired via targeted remote seeking, not a sequential 39 GB download
+
+**Decision:** Phase 4B did not perform a sequential download of MM-Fit's
+full ~39 GB RGB video archive. Instead, `scripts/prepare_mmfit_dataset.py`
+uses `ffmpeg`'s HTTP-range-request-based remote seeking to fetch only the
+byte ranges covering each of the 64 real, labeled squat sets directly from
+Zenodo — one `ffmpeg` seek+decode call per set (64 total), not per session
+and not for the full ~39 GB.
+
+**Why:** Real throughput from this environment to Zenodo's video host was
+measured directly (not assumed) before committing to any download
+strategy: a 50 MB range-request sample took 30.0s (≈0.8 MB/s); a 3-way
+parallel test reached ≈1.35 MB/s aggregate. At those measured rates, a
+full sequential 39 GB download would take on the order of 8-13+ hours —
+mostly wasted, since only ~38,876 of a session's ~70,000 raw frames are
+squat-labeled at all. A live test confirmed `ffmpeg` can seek accurately
+into the remote MP4 (a frame extracted at the exact timestamp corresponding
+to a labeled squat set showed a real person genuinely mid-squat) well
+before committing to the full pipeline.
+
+**Consequence:** This is the SAME real, required video data — fetched
+precisely rather than downloaded wastefully. No full per-session video
+file exists on disk; only the sampled JPEG frames actually used for
+training are stored, in `data/datasets/mmfit/processed/images/`. If a
+future phase needs the full raw video for a different purpose, that
+remains separately, directly downloadable (already verified in Phase 4A.5)
+— this decision does not foreclose that, it just doesn't do it
+speculatively.
+
+---
+
+## 2026-08-20 — D023: MMFIT_CUSTOM_V1 training halted at epoch 1/40 for submission deadline
+
+**Decision:** Under a compressed (~2 hour) submission deadline, the
+`MMFIT_CUSTOM_V1` training run (started against the fully verified,
+validated MM-Fit dataset) was intentionally terminated while still within
+epoch 1 of its planned 40, before any checkpoint had been saved, rather
+than left running or artificially cut short mid-checkpoint.
+
+**Why:** Real measured per-iteration throughput on the actual prepared
+dataset (~3.3-5.5s/it, 114 it/epoch) projected ~7-9 min/epoch and
+therefore ~4.7-6 hours for the full run — consistent with, not
+contradicting, the CPU-feasibility estimate already on record
+(`docs/CUSTOM_TRAINING_PLAN.md` §5), but incompatible with the compressed
+deadline. Priority was explicitly re-ordered toward a complete, runnable,
+demonstrable submission (working API + frontend on the pretrained model)
+over an unfinished training run that would produce no usable artifact
+either way before the deadline.
+
+**Consequence:** No custom-trained checkpoint exists (`docs/PHASE_04B_TRAINING_RESULTS.md`).
+The dataset-preparation work remains fully valid and reusable for a
+future, properly time-budgeted training attempt. Deliverable 4 remains
+NOT COMPLETE and is reported as such, not disguised by the real progress
+made elsewhere this phase.
+
+---
+
+## 2026-08-20 — D024: Backend/frontend built without a custom-trained model, and without Next.js
+
+**Decision:** The FastAPI backend and frontend were built and verified to
+serve the PRETRAINED `yolo26n-pose` checkpoint (the only one that exists
+— see D023), not a custom-trained one. The frontend was built as a
+single, dependency-free static HTML/CSS/JS page served directly by
+FastAPI, not the Next.js stack `docs/PROJECT_BLUEPRINT.md` originally
+specified.
+
+**Why:** Deployment/API/frontend deliverables do not require a
+custom-trained model — the pretrained model, already proven to work
+correctly through the entire pipeline (Phases 1-3), is a legitimate thing
+to deploy and demo. A Next.js build would require an `npm install` of a
+large dependency tree under real, measured bandwidth constraints in this
+environment (~0.8-1.5 MB/s, established in Phase 4B) — a real risk to a
+2-hour deadline that a dependency-free static page avoids entirely, with
+no loss of visual quality (achieved through CSS alone).
+
+**Consequence:** `docs/PROJECT_BLUEPRINT.md`'s Next.js plan is not
+followed for this submission. If a richer frontend framework is wanted
+later, this static page can be replaced without touching the backend API
+contract it consumes.
+
+---
+
 ## Deferred decisions (explicitly NOT made yet)
 
 These are intentionally left open until the relevant phase, and must not be

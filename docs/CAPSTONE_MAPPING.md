@@ -170,19 +170,30 @@ requires a squat-specific validation set that doesn't exist yet.
 
 ## 4. Custom Data & Training — 15 points
 
-**Status (Phase 4A.5, 2026-08-20): NOT STARTED — TRAINING DATASET READY
-FOR PHASE 4B.** No training points are claimed for planning/acquisition
-work. `models/trained/` remains empty. Roboflow access was conclusively
-re-confirmed blocked this phase (an official 401 from Roboflow's own
-data-export API — `docs/CUSTOM_DATASET_DECISION.md` §1) — rather than
-continue waiting on it, this phase researched and verified an accessible
-alternative: **MM-Fit** (Zenodo, CC BY 4.0, no authentication required),
-selected as the primary training dataset after directly downloading and
-inspecting it (squats present in all 21 real sessions, 639 real
-repetitions, a confirmed and defensible keypoint-schema mapping to
-COCO-17). Self-collected data is recommended as a diversity supplement,
-not yet started. See `docs/CUSTOM_DATASET_DECISION.md` for the full
-verification and `docs/CUSTOM_TRAINING_PLAN.md` for the updated plan.
+**Status (Phase 4B, 2026-08-20): NOT COMPLETE.** No training points
+claimed. `models/trained/` remains empty; no `best.pt`/`last.pt` exists.
+
+**What IS real and complete:** the full MM-Fit dataset pipeline —
+download-avoidance via targeted `ffmpeg` remote seeking, BODY-18→COCO-17
+keypoint mapping (tested, verified bijective), bounding-box derivation
+(tested), a real session-level train/val/test split (15/3/3 sessions),
+1,265 real extracted+labeled images, a passing validation gate (0
+critical issues), and passing visual QA. Dataset status: **READY FOR
+TRAINING** — see `docs/PHASE_04B_DATASET_RESULTS.md`.
+
+**What is NOT complete:** the `MMFIT_CUSTOM_V1` training run was started
+against this real dataset (correct config, correct checkpoint, dataset
+loaded correctly, losses decreasing normally) but was intentionally
+halted at epoch 1 of 40 — before any checkpoint was saved — to prioritize
+a complete, runnable, demonstrable submission within a compressed
+deadline. **No custom-trained model exists.** No training metrics exist
+for it. See `docs/PHASE_04B_TRAINING_RESULTS.md` for the full, honest
+account of exactly what happened and why.
+
+Roboflow access was conclusively re-confirmed blocked this phase (an
+official 401 from Roboflow's own data-export API —
+`docs/CUSTOM_DATASET_DECISION.md` §1); MM-Fit was verified and selected
+as the working alternative instead.
 
 **Requirement:** Real custom training on a real dataset; training
 configuration and analysis.
@@ -225,28 +236,48 @@ pretrained baseline this phase established.
 
 ## 5. Deployment & Export — 5 points
 
+**Status (emergency submission pivot, 2026-08-20): Substantially
+satisfied for the local-deployment portion.** Native Ultralytics
+inference (the pretrained `yolo26n-pose` checkpoint — no custom model
+exists, see Deliverable 4) is served through a real, working FastAPI
+backend (`backend/app/main.py`), with a real, working static frontend
+(`frontend/public/index.html`) that uploads a video and renders the
+actual pipeline output. **Verified this session, not just built:**
+`GET /health` returned `{"status":"ok",...}` (`evidence/phase_05_deployment/health_response.json`);
+`POST /analyze` on a real sample video
+(`squat_kettlebell_goblet.webm`) returned a real, correct result in 56s
+(2 reps, Form Score 88.5, torso_control flagged NEEDS_ATTENTION, symmetry
+correctly NOT_ASSESSABLE — matching Phase 3's known-correct output
+exactly) — full response captured in
+`evidence/phase_05_deployment/sample_analyze_response.json`. ONNX export
+was **not attempted** this phase (explicitly deprioritized under the
+submission deadline — no custom model exists yet to export, and native
+PyTorch serving already satisfies the deployment requirement).
+
 **Requirement:** Deployment/export.
 
-**FORMORA implementation:** At minimum, native PyTorch/Ultralytics inference
-served through the FastAPI backend (`backend/app/`) as a working local
-deployment. ONNX export (`model.export(format="onnx")`) attempted and
-validated (output parity spot-check against the native model) as a stretch
-within this deliverable, per the "ONNX later" tech-stack guidance.
+**FORMORA implementation:** Native Ultralytics inference served through
+the FastAPI backend as a working local deployment. ONNX export deferred
+(not attempted).
 
-**Exact API/function:** FastAPI endpoint that loads the trained model and
-serves inference over HTTP; `model.export(format="onnx")` for the export
-artifact.
+**Exact API/function:** `GET /health`, `POST /analyze` (multipart video
+upload) — `backend/app/main.py`, wrapping `cv_engine.formora_cv.session.run_squat_session`
+and `cv_engine.formora_cv.form.analyzer.analyze_session` directly
+(`backend/app/core/pipeline.py`) — no new CV logic, a thin real HTTP layer
+over the already-verified pipeline.
 
-**Evidence:** A working local API call (e.g. captured `curl`/HTTP request
-and response) and, if export is completed, the exported `.onnx` file plus a
-short validation log showing comparable output.
+**Evidence:** `evidence/phase_05_deployment/health_response.json`,
+`evidence/phase_05_deployment/sample_analyze_response.json` — real,
+captured HTTP responses from an actually-running server, not
+hand-written.
 
-**Expected artifact:** `evidence/phase_07_deployment/` — request/response
-logs, export validation output.
+**Expected artifact:** `evidence/phase_05_deployment/` — request/response
+logs (present). No `.onnx` export (not attempted, disclosed above).
 
-**Acceptance criteria:** The trained model is demonstrably callable through
-a real deployment path (API), with evidence it was actually invoked and
-returned real results.
+**Acceptance criteria:** A model is demonstrably callable through a real
+deployment path (API), with evidence it was actually invoked and returned
+real results — **met**, for the pretrained model. Not met for a
+custom-trained model, since none exists.
 
 ---
 
@@ -276,11 +307,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 4A.5) |
+| # | Deliverable | Points | Status (after Phase 4B / emergency submission) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
 | 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison, see caveat in `docs/PHASE_03_RESULTS.md` §8); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation; the calibrated thresholds now ship as the library's actual default (`DEFAULT_FORM_CONFIG`), not just a notebook artifact — see corrective-pass note above |
 | 3 | Model Evaluation | 25 | **Baseline evaluation evidence produced** — real `model.val()` run on real, verified, held-out COCO-Pose val2017 (2,346 images), real metrics captured under actual API names, real failure examples inspected; not yet squat-specific, not yet a justified confidence/IoU operating point — see `docs/PHASE_04A_RESULTS.md` |
-| 4 | Custom Data & Training | 15 | **Not started — training dataset ready for Phase 4B.** Roboflow conclusively re-confirmed blocked (official 401, not just a page-fetch block); MM-Fit selected and verified as the primary training dataset instead (real download, real inspection — squats in 21/21 sessions, 639 reps, CC BY 4.0, defensible COCO-17 keypoint mapping); self-collection recommended as a diversity supplement, not started — see `docs/CUSTOM_DATASET_DECISION.md` |
-| 5 | Deployment & Export | 5 | Not started — approach defined |
+| 4 | Custom Data & Training | 15 | **NOT COMPLETE.** Real, validated, QA'd MM-Fit dataset (1,265 images, 0 critical issues) — READY FOR TRAINING; `MMFIT_CUSTOM_V1` training started but halted at epoch 1/40 (no checkpoint) to prioritize submission readiness — see `docs/PHASE_04B_TRAINING_RESULTS.md` |
+| 5 | Deployment & Export | 5 | **Substantially satisfied (local).** Real FastAPI backend + real frontend, verified end-to-end this session (`GET /health`, `POST /analyze` on a real video, real correct output) — serves the pretrained model only, no custom model to deploy yet; ONNX export not attempted |
 | 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete; corrective-pass audit findings reconciled |

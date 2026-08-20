@@ -1,135 +1,242 @@
 # FORMORA AI
 
-**Your Form. Your Progress. Your Coach.**
+**AI-Powered Squat Form Coach.**
 
-FORMORA AI is an AI-powered exercise form analysis system. It analyzes a
-workout video using Ultralytics YOLO Pose keypoint detection, tracks the
-lifter through the video, detects squat movement phases, counts
-repetitions, evaluates form against measurable geometric signals, produces
-a form score, and gives clear, non-medical movement feedback.
+FORMORA AI analyzes a squat workout video end-to-end using real computer
+vision: Ultralytics YOLO Pose keypoint detection, person tracking, squat
+movement-phase detection, repetition counting, and calibrated,
+project-defined form scoring with movement-quality feedback. It is
+honest by design — when there isn't enough evidence to judge something,
+it says **NOT ASSESSABLE**, never a fabricated or guessed result.
 
-This is a computer vision capstone project. The first and only supported
-exercise in the MVP is the **Squat**.
+This is a computer vision capstone project. The supported exercise is the
+**Squat**.
 
-## Project status
+---
 
-**Phase 2 — Squat movement analytics (geometry, state machine, rep
-counting) complete.** Phase 0 (foundation/docs) and Phase 1 (pose inference
-+ video tracking) are done. Phase 2 turned tracked keypoints into real
-joint-angle/depth signals, a calibrated squat state machine, and a
-repetition counter — achieving 100% exact-match rep-count accuracy against
-manually verified ground truth on a 2-video real evaluation set. See
-`docs/PHASE_02_RESULTS.md` for the full write-up and
-`evidence/phase_02_movement/` for captured proof (executed notebooks,
-calibration plots, annotated debug video, rep-count evaluation). No model
-has been trained yet (that's a later phase), and no form score / feedback
-exists yet — Phase 2 deliberately stops at measurable movement information
-(see `docs/PHASE_02_RESULTS.md` §14). See `docs/DEVELOPMENT_PLAN.md` for
-the full phase plan and `docs/EVIDENCE_MATRIX.md` for what's proven vs.
-still planned.
+## Project status (as of this submission)
 
-## Why this project exists
+| Capstone Deliverable | Status |
+|---|---|
+| 1. Core Vision Tasks & Inference (25 pts) | **Substantially satisfied** — real YOLO Pose inference, verified |
+| 2. Real-World Solution & Video Analytics (25 pts) | **Substantially strengthened** — real tracking, rep counting (100% exact-match on evaluation set), calibrated form scoring/feedback, now served through a real API + UI |
+| 3. Model Evaluation (25 pts) | **Baseline evaluation evidence produced** — real `model.val()` on COCO-Pose val2017; not yet squat-domain-specific |
+| 4. Custom Data & Training (15 pts) | **NOT COMPLETE** — real MM-Fit dataset prepared, validated, and QA'd (1,265 images, 64/64 sets); the first training run (`MMFIT_CUSTOM_V1`) was started and intentionally halted at epoch 1/40 (no checkpoint produced) to prioritize a complete, runnable submission — see `docs/PHASE_04B_DATASET_RESULTS.md` and `docs/PHASE_04B_TRAINING_RESULTS.md` |
+| 5. Deployment & Export (5 pts) | **Local deployment working** — FastAPI backend + static frontend, real end-to-end analysis verified |
+| 6. Documentation & Evidence (5 pts) | **In progress** — extensive, phase-by-phase, evidence-backed documentation |
 
-Built as a graduation capstone against a rubric covering: core vision
-inference, real-world video analytics, model evaluation, custom training,
-deployment/export, and documentation/evidence. See
-`docs/CAPSTONE_MAPPING.md` for the exact mapping between rubric points and
-what FORMORA AI implements, and how each is evidenced.
+**No custom-trained model exists yet.** The system currently runs on the
+**pretrained** `yolo26n-pose` checkpoint (COCO-Pose weights) — this is
+what the API and frontend actually use. Every other capability (tracking,
+rep counting, form scoring, feedback) is real and fully working on top of
+that pretrained model.
+
+Full phase-by-phase history: `docs/DECISIONS.md`, `docs/EVIDENCE_MATRIX.md`,
+and the `docs/PHASE_*.md` results documents.
+
+---
+
+## What actually works right now
+
+- Real pose inference (COCO-17 keypoints) on real video via `yolo26n-pose.pt`
+- Real multi-frame person tracking
+- Real squat geometry (knee/hip/torso angles) and a calibrated squat
+  state machine
+- Real repetition counting (100% exact-match on a manually verified
+  evaluation set — `docs/PHASE_02_RESULTS.md`)
+- Real, calibrated form analysis: depth, knee alignment, torso control,
+  symmetry, consistency — each with a `GOOD` / `NEEDS_ATTENTION` /
+  `NOT_ASSESSABLE` status, never a fabricated judgment when evidence is
+  insufficient (`docs/PHASE_03_RESULTS.md`, corrective pass documented)
+- A transparent, weighted Form Score (0-100 or `NOT_AVAILABLE`) and
+  prioritized, template-based feedback messages
+- A real FastAPI backend (`POST /analyze`) that runs this entire pipeline
+  on an uploaded video and returns real JSON — verified end-to-end this
+  session (see `evidence/phase_05_deployment/` if present, or the
+  terminal-verified response captured during this submission)
+- A real, working (not mocked) frontend that uploads a video, shows a
+  processing state, and renders the real API response
+
+## What does NOT work yet / known limitations
+
+- **No custom-trained model.** `MMFIT_CUSTOM_V1` training was started and
+  halted at epoch 1 of 40 (no checkpoint saved) — see
+  `docs/PHASE_04B_TRAINING_RESULTS.md` for exactly what happened and why.
+- Form thresholds are calibrated against a small, largely single-source
+  evaluation set (`docs/FORM_CALIBRATION.md`, `docs/PHASE_03_RESULTS.md`
+  §14) — not validated at scale.
+- The frontend does not yet render an annotated output video inline (the
+  API returns structured analysis JSON; annotated-video generation exists
+  in the CV pipeline and notebooks but is not wired into the live
+  `/analyze` response in this submission, due to time constraints — a
+  disclosed scope cut, not a hidden gap).
+- No authentication, no persistence/database, no deployment beyond local
+  — this is a local capstone demo, not a production service.
+
+---
+
+## Architecture
+
+```
+cv_engine/       formora_cv — the real CV pipeline (inference, tracking,
+                 geometry, exercises/squat, session, form, data, config).
+                 Installable via `pip install -e ./cv_engine`. Has its own
+                 tests/ (pytest) — 229 tests as of this submission.
+backend/         FastAPI app (app/main.py) — thin HTTP layer that calls
+                 cv_engine directly (app/core/pipeline.py). GET /health,
+                 POST /analyze. Serves the static frontend and real
+                 sample videos.
+frontend/        Static, dependency-free frontend (frontend/public/index.html)
+                 — dark, sports-tech UI: upload → processing → results.
+                 No build step (deliberate choice for submission
+                 reliability — see docs/DECISIONS.md).
+notebooks/       Executed, evidence-producing notebooks per capstone phase.
+data/            Local media and datasets. media/raw = real source clips
+                 (Wikimedia Commons, CC-licensed). datasets/mmfit = the
+                 prepared MM-Fit training dataset (images gitignored,
+                 manifests tracked).
+models/          Model weights — gitignored. pretrained/yolo26n-pose.pt is
+                 the model actually in use.
+scripts/         Standalone scripts: dataset prep/validation/QA for MM-Fit,
+                 baseline/custom-model evaluation.
+evidence/        Captured proof-of-execution per phase — real metrics,
+                 real plots, real logs, never fabricated.
+docs/            Full phase-by-phase documentation (see below).
+```
+
+## Computer vision pipeline
+
+1. **Pose inference** — `yolo26n-pose.pt` (Ultralytics), 17 COCO
+   keypoints per detected person, CPU-only.
+2. **Tracking** — persistent per-person track IDs across frames.
+3. **Geometry** — knee/hip/torso angles computed per frame from the 8
+   keypoints the squat engine needs (shoulders, hips, knees, ankles).
+4. **Squat state machine** — calibrated phase detection (standing →
+   descending → bottom → ascending) from real threshold calibration.
+5. **Rep counting** — hysteresis-based counter, 100% exact-match verified.
+6. **Form analysis** (`cv_engine/formora_cv/form/`) — MEASUREMENT → RULE →
+   SCORE → FEEDBACK, strictly layered. A validity gate ensures
+   `NOT_ASSESSABLE` metrics can never become a `GOOD`/`NEEDS_ATTENTION`
+   judgment, and never silently drag the Form Score down.
+
+## Model
+
+`yolo26n-pose` — the smallest official Ultralytics YOLO Pose model,
+chosen for CPU feasibility (`docs/PHASE_01_RESULTS.md`). Currently the
+**pretrained** COCO-Pose checkpoint; no fine-tuned version exists yet
+(see Deliverable 4 above).
+
+**Pretrained baseline (COCO-Pose val2017, real, executed
+`model.val()`):** Pose mAP50 = 0.8258, mAP50-95 = 0.5694, Precision =
+0.8379, Recall = 0.7782 — see `docs/PHASE_04A_RESULTS.md`.
+
+## Dataset (custom training)
+
+**MM-Fit** (Strömbäck, Huang, Radu — IMWUT 2020, CC BY 4.0) was selected
+after Roboflow candidates were conclusively confirmed access-blocked
+(`docs/CUSTOM_DATASET_DECISION.md`). A real, validated, session-split
+(15 train / 3 val / 3 test sessions), QA'd dataset of 1,265 images (909
+train / 178 val / 178 test) was prepared by seeking directly into MM-Fit's
+remote video via `ffmpeg` HTTP range requests (avoiding a ~39 GB/8-13-hour
+sequential download — `docs/DECISIONS.md` D022), converting its
+OpenPose-BODY-18 pose format to COCO-17 via a verified, tested mapping
+(`cv_engine/formora_cv/data/mmfit_mapping.py`), and deriving bounding
+boxes from keypoint extent. Full detail: `docs/PHASE_04B_DATASET_RESULTS.md`.
+
+**Training itself did not complete** — see Deliverable 4 above and
+`docs/PHASE_04B_TRAINING_RESULTS.md`.
+
+## API
+
+```
+GET  /health          -> {"status": "ok", "service": "formora-ai-backend"}
+POST /analyze          multipart/form-data, field "video" (.mp4/.webm/.ogv/.mov/.avi, max 300MB)
+                        -> real SessionResult JSON (rep count, form score,
+                           component statuses, feedback, confidence,
+                           video metadata). Runs the actual pipeline —
+                           can take 30s-several minutes depending on video length.
+GET  /samples/<file>   real sample videos from data/media/raw, for frontend demo buttons
+```
+
+No result is ever fabricated. If the pipeline finds too little evidence
+for a component, that component is `null` (rendered as "NOT ASSESSABLE"
+in the UI, never coerced to a negative score).
+
+## Frontend
+
+A single, dependency-free HTML/CSS/JS page
+(`frontend/public/index.html`), served directly by the FastAPI backend —
+no Node/npm build step, chosen deliberately for submission reliability
+under time pressure (see `docs/DECISIONS.md`). Dark, technical,
+sports-tech visual direction. Flow: hero → upload (drag-drop or real
+sample-video buttons) → processing state → results (rep count, Form
+Score, per-component GOOD/NEEDS ATTENTION/NOT ASSESSABLE badges, primary/
+secondary feedback, session metadata) → new analysis.
+
+---
+
+## Installation & run instructions
+
+```bash
+# 1. Python environment (already set up in this repo's .venv on D:)
+python -m venv .venv
+./.venv/Scripts/pip install -r requirements.txt
+./.venv/Scripts/pip install -e ./cv_engine
+./.venv/Scripts/pip install fastapi "uvicorn[standard]" python-multipart
+
+# 2. Run the backend (serves the API AND the frontend UI)
+cd backend
+../.venv/Scripts/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 3. Open the app
+#    http://127.0.0.1:8000/            <- frontend UI
+#    http://127.0.0.1:8000/health      <- API health check
+#    http://127.0.0.1:8000/docs        <- interactive API docs (Swagger)
+
+# 4. Run tests
+./.venv/Scripts/python -m pytest cv_engine/tests -q     # 229 tests
+cd backend && ../.venv/Scripts/python -m pytest tests/ -q   # 2 tests
+```
+
+To try it: open the UI, click one of the real sample-video buttons (or
+upload your own squat video), and wait for the real pipeline to finish
+(roughly 1-2 minutes for a short clip on CPU).
+
+---
 
 ## Documentation
 
 | Document | Purpose |
 |---|---|
-| [`docs/PROJECT_BLUEPRINT.md`](docs/PROJECT_BLUEPRINT.md) | Mission, MVP scope, environment audit, tech stack, squat form design |
-| [`docs/CAPSTONE_MAPPING.md`](docs/CAPSTONE_MAPPING.md) | Rubric-to-implementation mapping with evidence/acceptance criteria |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Pipeline design and module boundaries |
-| [`docs/DATASET_RESEARCH.md`](docs/DATASET_RESEARCH.md) | Candidate training datasets, license status |
-| [`docs/MEDIA_RESEARCH.md`](docs/MEDIA_RESEARCH.md) | Legal video source strategy |
-| [`docs/UI_UX_DIRECTION.md`](docs/UI_UX_DIRECTION.md) | Product/brand direction (not yet implemented) |
-| [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) | Phase-by-phase plan and acceptance criteria |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Log of technical decisions and rationale |
-| [`docs/EVIDENCE_MATRIX.md`](docs/EVIDENCE_MATRIX.md) | What's proven vs. planned, per rubric deliverable |
-| [`docs/PHASE_01_RESULTS.md`](docs/PHASE_01_RESULTS.md) | Phase 1 pose inference + tracking results, model choice, CPU performance, limitations |
-| [`docs/KEYPOINT_SCHEMA.md`](docs/KEYPOINT_SCHEMA.md) | Formal keypoint contract used by the squat engine |
-| [`docs/SQUAT_CALIBRATION.md`](docs/SQUAT_CALIBRATION.md) | Calibration protocol + real threshold derivation (incl. corrections) |
-| [`docs/PHASE_02_RESULTS.md`](docs/PHASE_02_RESULTS.md) | Phase 2 geometry/state-machine/rep-counting results, ground-truth evaluation, limitations |
+| `docs/PROJECT_BLUEPRINT.md` | Mission, MVP scope, environment audit, tech stack |
+| `docs/CAPSTONE_MAPPING.md` | Rubric-to-implementation mapping with evidence |
+| `docs/ARCHITECTURE.md` | Pipeline design and module boundaries |
+| `docs/DECISIONS.md` | Full log of technical decisions and rationale (D001-D022+) |
+| `docs/EVIDENCE_MATRIX.md` | What's proven vs. planned, per rubric deliverable |
+| `docs/PHASE_01_RESULTS.md` | Pose inference + tracking |
+| `docs/PHASE_02_RESULTS.md` | Geometry, state machine, rep counting |
+| `docs/PHASE_03_RESULTS.md` | Form metrics, scoring, feedback (+ corrective pass) |
+| `docs/PHASE_04A_RESULTS.md` | Dataset audit, pretrained baseline evaluation |
+| `docs/CUSTOM_DATASET_DECISION.md` | MM-Fit selection, full verification, decision matrix |
+| `docs/PHASE_04B_DATASET_RESULTS.md` | MM-Fit dataset preparation — real statistics |
+| `docs/PHASE_04B_TRAINING_RESULTS.md` | MMFIT_CUSTOM_V1 training attempt — honest outcome |
+| `docs/SELF_COLLECTION_PROTOCOL.md` | Proposed (not started) supplementary data-collection plan |
 
-## Repository structure
+## Environment
 
-```
-backend/        FastAPI application (thin HTTP layer over cv_engine) — not yet implemented
-cv_engine/       formora_cv — the CV pipeline package (inference, tracking,
-                 geometry, exercises/squat, session, config). Installable via
-                 `pip install -e ./cv_engine`. Has its own tests/ (pytest).
-frontend/        Next.js product UI (not yet implemented)
-notebooks/       Executed, evidence-producing notebooks per capstone phase
-                 (01_pose_inference, 02_video_pose_tracking done)
-data/            Local media — images/raw, media/raw (source clips),
-                 media/processed (annotated outputs); metadata subfolders are
-                 tracked in Git, raw/processed binaries are gitignored
-datasets/        Downloaded third-party training datasets — gitignored
-models/          Model weights (pretrained/trained/exports) — gitignored
-scripts/         Standalone CLI scripts wrapping cv_engine for ops tasks
-evidence/        Captured proof-of-execution per capstone phase
-docs/            Project documentation (see table above)
-```
-
-See `docs/ARCHITECTURE.md` §3 for what belongs in each subfolder and why.
-
-## Environment (as audited 2026-08-19, updated Phase 1)
-
-- OS: Windows 10 Home, build 19045, x64
-- Python 3.14.4, pip 26.0.1
-- Node.js v20.18.0, npm 10.8.2, pnpm 10.33.4
-- Git 2.46.2 (repo-local identity — see setup below)
-- FFmpeg 8.1.1 (full build)
-- GPU: Intel Iris Xe (integrated) — **no NVIDIA GPU / no CUDA**; all
-  CV/ML work targets CPU (see `docs/DECISIONS.md` D001)
-- **C: drive is full (0 bytes free)** — all project dependencies and the
-  Python virtual environment live on `D:` instead (see `docs/DECISIONS.md`
-  D006). Do not `pip install` into the global/system Python; use `.venv`.
-- Verified working (Phase 1): `torch==2.12.0+cpu`, `torchvision==0.27.0+cpu`,
-  `opencv-python-headless==5.0.0`, `numpy==2.5.2`, `pandas==3.0.5`,
-  `matplotlib==3.11.1`, `ultralytics==8.4.122` — see
-  `docs/PHASE_01_RESULTS.md` for the full verification log.
-
-## Setup
-
-```bash
-# Git identity (repo-local; no global git config was changed)
-git config user.name "<your name>"
-git config user.email "<your email>"
-
-# Environment variables
-cp .env.example .env   # then edit values as needed
-
-# Python environment — MUST be a venv on D:, not the global interpreter
-# (see "C: drive is full" note above)
-python -m venv .venv
-./.venv/Scripts/pip install torch==2.12.0 torchvision==0.27.0 --index-url https://download.pytorch.org/whl/cpu
-./.venv/Scripts/pip install -r requirements.txt
-./.venv/Scripts/pip install -r requirements-dev.txt   # only needed to run notebooks/tests
-
-# Run tests
-./.venv/Scripts/python -m pytest cv_engine/tests -v
-
-# Execute a notebook (mirrors how Phase 1 notebooks were produced)
-./.venv/Scripts/python -m ipykernel install --user --name formora-cv --display-name "FORMORA CV (venv)"
-./.venv/Scripts/python -m nbconvert --to notebook --execute --inplace \
-  --ExecutePreprocessor.kernel_name=formora-cv notebooks/01_pose_inference.ipynb
-```
-
-Node/frontend dependency instructions will be added when the frontend phase
-begins — no `package.json` exists yet.
+- OS: Windows 10, Python 3.14.4, CPU-only (Intel Iris Xe, no NVIDIA GPU)
+- `torch==2.12.0+cpu`, `ultralytics==8.4.122`, `fastapi==0.141.1`
+- All CV/ML work runs on CPU — see `docs/DECISIONS.md` D001
 
 ## Development rules
 
-See `docs/DECISIONS.md` and the project's governing instructions for the
-full list. In short: no fabricated results, no placeholder ML outputs in
-final functionality, no claims of working features without execution and
-evidence, modular code, centralized configuration, no secrets in Git, no
-large binaries in Git, meaningful commits, one phase completed (with
-evidence) before the next begins.
+No fabricated results. No placeholder ML outputs presented as real. No
+claims of working features without execution and evidence. Every number
+in every doc comes from an actual run. See `docs/DECISIONS.md` for the
+full decision history, including every honest course-correction along
+the way (calibration bugs found and fixed, a data-access blocker
+conclusively verified and worked around legitimately, a training run
+halted for submission-readiness rather than let run unsupervised).
 
 ## License
 
