@@ -19,7 +19,7 @@ This is a computer vision capstone project. The supported exercise is the
 | Capstone Deliverable | Status |
 |---|---|
 | 1. Core Vision Tasks & Inference (25 pts) | **Substantially satisfied** — real YOLO Pose inference, verified |
-| 2. Real-World Solution & Video Analytics (25 pts) | **Substantially strengthened** — real tracking, rep counting (100% exact-match on evaluation set), calibrated form scoring/feedback, now served through a real API + UI |
+| 2. Real-World Solution & Video Analytics (25 pts) | **Substantially strengthened** — real tracking, rep counting (100% exact-match on a 2-video evaluation set — small sample, see `docs/PHASE_02_RESULTS.md`), calibrated form scoring/feedback, now served through a real API + UI |
 | 3. Model Evaluation (25 pts) | **Baseline evaluation evidence produced** — real `model.val()` on COCO-Pose val2017; not yet squat-domain-specific |
 | 4. Custom Data & Training (15 pts) | **NOT COMPLETE** — real MM-Fit dataset prepared, validated, and QA'd (1,265 images, 64/64 sets); the first training run (`MMFIT_CUSTOM_V1`) was started and intentionally halted at epoch 1/40 (no checkpoint produced) to prioritize a complete, runnable submission — see `docs/PHASE_04B_DATASET_RESULTS.md` and `docs/PHASE_04B_TRAINING_RESULTS.md` |
 | 5. Deployment & Export (5 pts) | **Local deployment working** — FastAPI backend + static frontend, real end-to-end analysis verified |
@@ -42,8 +42,8 @@ and the `docs/PHASE_*.md` results documents.
 - Real multi-frame person tracking
 - Real squat geometry (knee/hip/torso angles) and a calibrated squat
   state machine
-- Real repetition counting (100% exact-match on a manually verified
-  evaluation set — `docs/PHASE_02_RESULTS.md`)
+- Real repetition counting (100% exact-match on a manually verified,
+  2-video evaluation set — small sample, `docs/PHASE_02_RESULTS.md`)
 - Real, calibrated form analysis: depth, knee alignment, torso control,
   symmetry, consistency — each with a `GOOD` / `NEEDS_ATTENTION` /
   `NOT_ASSESSABLE` status, never a fabricated judgment when evidence is
@@ -120,7 +120,8 @@ docs/            Full phase-by-phase documentation (see below).
    keypoints the squat engine needs (shoulders, hips, knees, ankles).
 4. **Squat state machine** — calibrated phase detection (standing →
    descending → bottom → ascending) from real threshold calibration.
-5. **Rep counting** — hysteresis-based counter, 100% exact-match verified.
+5. **Rep counting** — hysteresis-based counter, 100% exact-match verified
+   (2/2 videos — small sample).
 6. **Form analysis** (`cv_engine/formora_cv/form/`) — MEASUREMENT → RULE →
    SCORE → FEEDBACK, strictly layered. A validity gate ensures
    `NOT_ASSESSABLE` metrics can never become a `GOOD`/`NEEDS_ATTENTION`

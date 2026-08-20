@@ -134,7 +134,16 @@ rationale.
 existing artifact sweeps IoU (only confidence); doing so would require
 re-running `model.val()` at multiple IoU values (~377s each on this CPU),
 which was not attempted here. This remains an open gap, consistent with
-§4's original conclusion.
+§4's original conclusion. A second, exhaustive search of this repository
+(`runs/`, `evidence/`, `notebooks/`, `docs/`, `scripts/`) was performed
+specifically to check for any pre-existing IoU-vs-metric data (e.g. a
+saved `results.csv`, per-IoU AP breakdown, or a second `args.yaml`
+recording the exact IoU used) — none exists. The only related file found,
+`runs/phase_04_baseline/.../predictions.json` (raw per-detection COCO-format
+output), does not itself contain a precomputed IoU sweep and would require
+writing new ground-truth-matching/mAP logic to derive one — judged out of
+scope for a documentation pass, not attempted. This gap is therefore
+correctly left open, not fabricated.
 
 ## 5. Validation/test data separation
 
