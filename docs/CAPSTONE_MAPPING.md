@@ -65,6 +65,20 @@ disclosed measurement-reliability issue (symmetry values implausible on
 the side/near-side camera view despite passing its data-sufficiency gate)
 was found and documented rather than hidden or patched without evidence.
 
+**Corrective pass (2026-08-20):** an independent audit found that Phase
+3's calibrated thresholds had only ever been applied inside the notebook
+(a local `CALIBRATED_CONFIG` object), never to the shipped
+`DEFAULT_FORM_CONFIG` that the library and its tests actually run against
+— meaning `analyze_session(data)` would have returned pre-calibration
+placeholder behavior for any real caller. This has been fixed:
+`DEFAULT_FORM_CONFIG` now holds the calibrated values directly, the
+symmetry false-positive risk above is now structurally gated
+`NOT_ASSESSABLE` by default, and `form_score` now requires a minimum
+number of assessable components before returning a number. See
+`docs/PHASE_03_RESULTS.md` §4-6 and `docs/FORM_ERROR_ANALYSIS.md` §4 for
+full detail. This corrective pass did not touch Deliverables 3-5 and does
+not change their status below.
+
 **Requirement:** Real video/image-stream processing; tracking or an
 Ultralytics analytics solution.
 
@@ -215,11 +229,11 @@ claims.
 
 ## Summary Table
 
-| # | Deliverable | Points | Status (after Phase 3) |
+| # | Deliverable | Points | Status (after Phase 3 corrective pass) |
 |---|---|---|---|
 | 1 | Core Vision Tasks & Inference | 25 | **Substantially satisfied** — real pose inference proven, evidenced |
-| 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation |
+| 2 | Real-World Solution & Video Analytics | 25 | **Substantially strengthened** — real video+tracking+movement analytics+rep counting+form scoring proven (100% exact-match rep counting; 8-rep ground-truth form comparison, see caveat in `docs/PHASE_03_RESULTS.md` §8); evaluation breadth (2 of 6 attempted videos usable) is a documented, quantified limitation; the calibrated thresholds now ship as the library's actual default (`DEFAULT_FORM_CONFIG`), not just a notebook artifact — see corrective-pass note above |
 | 3 | Model Evaluation | 25 | Not started — approach defined |
 | 4 | Custom Data & Training | 15 | Not started — dataset candidates re-verified, still need manual license/format check before download |
 | 5 | Deployment & Export | 5 | Not started — approach defined |
-| 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete |
+| 6 | Documentation & Evidence | 5 | In progress — Phase 0, 1, 2, 3 docs and evidence complete; corrective-pass audit findings reconciled |

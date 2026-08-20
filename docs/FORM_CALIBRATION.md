@@ -160,6 +160,20 @@ per-rep `symmetry_validity` outcomes on real data, and
 observed and why these values were kept as documented placeholders rather
 than tuned without real contrasting data.
 
+**Corrective-pass addendum (2026-08-20):** the real data referenced above
+(43-44° left/right knee-angle differences on the goblet-squat video) was
+found, on review, to be an implausible measurement for a symmetric
+two-handed lift — most likely a side/near-side camera-perspective
+artifact, not genuine asymmetry (`data/evaluation/form_ground_truth.csv`,
+`docs/FORM_ERROR_ANALYSIS.md` §4). Passing `symmetry_min_dual_side_fraction`
+(both legs visible) turned out to be necessary but not sufficient for a
+trustworthy measurement. A new gate,
+`FormConfig.symmetry_camera_view_reliable` (default `False`), was added so
+symmetry is `NOT_ASSESSABLE` by default on this project's supported camera
+view — the two threshold values above remain unchanged placeholders, now
+additionally gated behind that flag rather than reachable at all on the
+default configuration.
+
 ---
 
 ## Part D — Camera-View Assumptions (restated)
@@ -181,7 +195,11 @@ assumed to transfer to a front-view or 3/4-view camera setup.**
    false-flagging what we have, not validated against real negative
    examples.
 2. Symmetry and knee-alignment worst-case (far) boundaries are unvalidated
-   placeholders — no real data has been observed near them.
+   placeholders — no real data has been observed near them. Symmetry is
+   additionally gated `NOT_ASSESSABLE` by default (corrective pass,
+   `symmetry_camera_view_reliable=False`) since the only real symmetry
+   data observed was judged an unreliable, camera-artifact-contaminated
+   measurement rather than a valid calibration point.
 3. Front-view knee alignment (true valgus/varus) remains unimplemented —
    only sagittal-plane (side-view) knee travel is measured.
 4. These are **project-defined movement-quality targets for a computer

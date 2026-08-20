@@ -1,8 +1,9 @@
 # FORMORA AI — Form Analyzer Error Analysis
 
 Status: Executed 2026-08-19 (Phase 3), against real footage acquired and
-processed in `notebooks/05_form_analysis.ipynb`. Every failure below is a
-real, observed outcome — none are hypothetical.
+processed in `notebooks/05_form_analysis.ipynb`; updated 2026-08-20
+following an independent audit and corrective pass (§4 below). Every
+failure below is a real, observed outcome — none are hypothetical.
 
 ---
 
@@ -103,22 +104,70 @@ in any evaluative capacity beyond this prototype.
 
 ---
 
-## 4. Symmetry assessability on side/near-side footage
+## 4. Symmetry unreliable on side/near-side footage — a real false-positive risk, now gated (corrective pass)
 
-**Observed:** see `evidence/phase_03_form/raw_metric_values_all_reps.csv`
-for the exact per-rep outcome. [Filled in after notebook 05 execution —
-see docs/PHASE_03_RESULTS.md for the final, execution-confirmed numbers.]
+**Observed (real, execution-confirmed numbers — `evidence/phase_03_form/raw_metric_values_all_reps.csv`
+and `data/evaluation/form_ground_truth.csv`):** the original hypothesis
+going into this phase — that side/near-side occlusion would make symmetry
+`NOT_ASSESSABLE` via the dual-side-visibility gate — was **wrong**. Both
+legs were simultaneously visible for every one of the 8 real, analyzed
+reps (`symmetry_validity == VALID` in all 8 cases against the
+data-sufficiency gate alone). But the measured VALUES told a different
+story:
 
-**Root cause (expected, to be confirmed against real data):** a
-side-or-near-side camera view partially occludes the far leg for at least
-some of the movement, which should reduce how often both knees are
-simultaneously at usable confidence.
+| Video | Reps | Mean \|left-right knee angle\| |
+|---|---|---|
+| `squat_kettlebell_racked_side.webm` | 6 | 3.7-6.7 deg |
+| `squat_kettlebell_goblet.webm` | 2 | 43.5-44.2 deg |
 
-**Impact:** if the dual-side-visible fraction falls under
-`symmetry_min_dual_side_fraction` (0.5) for a rep, symmetry is correctly
-reported `NOT_ASSESSABLE` rather than computed from a single visible leg
-mirrored or assumed — per the project's explicit requirement (§5) to never
-invent a symmetry score from insufficient data.
+A same-exercise, two-handed, bilaterally symmetric lift producing >40 deg
+of left/right knee-angle difference is not physically plausible as genuine
+asymmetry. Manual review (`data/evaluation/form_ground_truth.csv`, rows
+7-8) explicitly overrode the system's raw NEEDS_ATTENTION-by-value judgment
+to NOT_ASSESSABLE, reasoning that a side/near-side camera view foreshortens
+the far leg's projected 2D angle differently than the near leg's — a
+camera-perspective artifact, not a measurement of real asymmetry.
+
+**Root cause (confirmed, not just expected):** the data-sufficiency gate
+(`symmetry_min_dual_side_fraction`) answers "was each leg individually
+visible?" — it does not and cannot answer "is a side/near-side view capable
+of producing a physically comparable left/right angle measurement at all?"
+Those are different questions, and only the first was gated before this
+corrective pass.
+
+**Impact — this was a real false-positive path, not a hypothetical one:**
+under the original (pre-corrective-pass) implementation, the goblet
+video's 43-44 deg values passed the only gate that existed and were
+reported as a confident `NEEDS_ATTENTION` status — in fact the highest-
+priority `PRIMARY_FOCUS` feedback item for that session ("Left/right knee
+angle differed by 44 deg on average..."). A user would have seen this as
+the system's top piece of feedback, when the project's own reviewer judged
+it almost certainly an artifact of the camera angle, not their movement.
+
+**Fix implemented this corrective pass:** `form/metrics.py::measure_symmetry`
+now checks a new `FormConfig.symmetry_camera_view_reliable` flag (default
+`False`) *before* the visibility check runs at all. On this project's only
+calibrated/supported camera view (side/near-side), symmetry is
+unconditionally `NOT_ASSESSABLE` — passing the visibility gate is
+necessary but no longer treated as sufficient. This is a strictly more
+conservative default: it trades fewer confident symmetry judgments for
+zero false-positive symmetry warnings on the one camera view this project
+actually supports. No new symmetry algorithm was introduced — the existing
+mean-|left-right-difference| computation is unchanged and still exercised
+by tests (`cv_engine/tests/test_form_metrics.py`) under an explicit
+"verified-reliable view" override, for exactly the future scenario (a
+genuinely front-facing, or otherwise verified-reliable, camera setup)
+this project would need before removing the gate.
+
+**What remains unresolved:** no defensible, automatic way to detect
+"this session's camera view is reliable for symmetry" exists yet — the
+gate is a static default, not a per-session judgment. The
+`symmetry_good_tolerance_deg` / `symmetry_worst_case_deg` threshold values
+themselves also remain unrecalibrated placeholders (2 data points is not
+enough to safely recalibrate them, and the 2 points available were judged
+unreliable measurements in the first place — recalibrating against
+artifact-contaminated data would be worse than leaving them as documented
+placeholders). Both are flagged as future work, not attempted here.
 
 ---
 
@@ -145,9 +194,12 @@ not hidden.
 | 1 | 0 reps on out-of-distribution footage | Generalization / calibration scope | No — documented, deferred |
 | 2 | Front-view footage has unusable framing | Camera/framing constraint | No — no full-body front-view source found |
 | 3 | No real negative torso example | Calibration evidence gap | No — flagged as specific follow-up |
-| 4 | Symmetry assessability on side view | Expected, by design | Yes — NOT_ASSESSABLE gate works as intended |
+| 4 | Symmetry produced a real false-positive warning on side-view footage | Measurement-reliability gap, not just visibility | Yes (corrective pass) — gated `NOT_ASSESSABLE` by default via `FormConfig.symmetry_camera_view_reliable`; underlying threshold still unrecalibrated |
 | 5 | Contaminated timing measurement | Methodology | Yes — caught and excluded from official numbers |
 
 None of these failures are hidden from the Form Score or feedback output —
 each manifests as `NOT_ASSESSABLE`, a zero rep count, or an explicitly
-excluded/re-measured number, never a fabricated result.
+excluded/re-measured number, never a fabricated result. Failure #4 is the
+one case where the pre-corrective-pass system produced a confident,
+user-facing judgment (a `PRIMARY_FOCUS` warning) that the project's own
+evidence did not actually support — see the corrective-pass fix above.

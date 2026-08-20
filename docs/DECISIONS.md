@@ -391,6 +391,51 @@ label for these 2 reps to NOT_ASSESSABLE with an explicit reviewer note —
 a real, disclosed disagreement used as genuine evaluation signal rather
 than smoothed over.
 
+**Superseded (2026-08-20, see D019):** "documented, not patched" was
+reasonable while this was believed to be a disclosed-but-inert limitation.
+An independent audit reframed it correctly: the system was surfacing the
+unreliable 44° value as the session's `PRIMARY_FOCUS` user-facing warning
+— a real false-positive, not just a footnote. D019 adds a structural gate
+rather than continuing to only document the issue.
+
+---
+
+## 2026-08-20 — D019: Corrective pass — calibration shipping gap, symmetry false-positive gate, Form Score evidence gate
+
+**Decision:** Following an independent audit of Phase 3, three fixes were
+made: (1) `DEFAULT_FORM_CONFIG` now holds the calibrated threshold values
+directly, replacing the notebook-local `CALIBRATED_CONFIG` object that
+D017's corrections had actually only ever been applied to; (2) a new
+`FormConfig.symmetry_camera_view_reliable` flag (default `False`) gates
+symmetry `NOT_ASSESSABLE` on this project's side/near-side camera view,
+superseding D018's "document, don't patch" stance now that the issue was
+understood as an active false-positive risk rather than an inert one; (3)
+a new `FormConfig.minimum_assessable_components` (default 3 of 5) gates
+`form_score` to `NOT_AVAILABLE` when too few components are assessable.
+
+**Why:** The audit found that `DEFAULT_FORM_CONFIG` — what every real
+caller of `analyze_session(data)` and all 162 then-existing tests actually
+used — still held the pre-calibration placeholders (`depth_target_knee_angle_deg=100`,
+`torso_control_good_tolerance_deg=15`, etc.) that D017 documents as
+corrected. The correction had only ever been applied inside the notebook.
+Separately, the audit reframed D018: a metric passing its data-sufficiency
+gate but producing an implausible value is not a disclosed footnote if the
+system still presents that value as its top user-facing warning — which is
+exactly what happened on the goblet video (PRIMARY_FOCUS = the 44° symmetry
+warning). And a `form_score` computed from as little as one assessable
+component carries the same apparent 0-100 authority as one computed from
+five, which overstates how much evidence actually backs the number.
+
+**Consequence:** No new symmetry algorithm was introduced (deliberately —
+see D018's original reasoning, which still holds for the measurement
+itself); the fix is a stricter gate, not a redesign. The notebook was
+re-executed clean against the corrected code; real results changed as a
+direct, expected consequence — the goblet session's Form Score moved from
+66.4 to 88.5 (symmetry excluded rather than scored 0), and its
+PRIMARY_FOCUS changed from the symmetry warning to the torso-control one.
+19 regression tests were added to prevent all three issues from silently
+reoccurring. Full writeup: `docs/PHASE_03_RESULTS.md` §17.
+
 ---
 
 ## Deferred decisions (explicitly NOT made yet)
