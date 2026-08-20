@@ -1,0 +1,12 @@
+{
+  "results": {
+    "reached_results": true,
+    "rep_count_text": "6",
+    "form_score_text": "100.0",
+    "metrics_wrap_text": "Depth\n100 / 100\nKnee Alignment\n100 / 100\nTorso Control\n100 / 100\nSymmetry\nNOT ASSESSABLE\nConsistency\n100 / 100"
+  },
+  "console_messages": [
+    "[error] Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed_requests": []
+}

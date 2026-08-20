@@ -17,5 +17,11 @@ numpy>=2.5
 pandas>=3.0
 matplotlib>=3.11
 
+# Backend API (backend/app/) -- FastAPI wrapper over cv_engine, serves the
+# static frontend and handles multipart video uploads on POST /analyze.
+fastapi>=0.141.1
+uvicorn[standard]>=0.52.4
+python-multipart>=0.0.32
+
 # formora_cv itself (editable install of cv_engine/)
 -e ./cv_engine

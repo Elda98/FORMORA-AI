@@ -162,6 +162,50 @@ No result is ever fabricated. If the pipeline finds too little evidence
 for a component, that component is `null` (rendered as "NOT ASSESSABLE"
 in the UI, never coerced to a negative score).
 
+## Deployment architecture
+
+FORMORA AI is served locally through a FastAPI application (Deliverable
+5). This is the actual, current deployment — not a production or cloud
+deployment, and not an exported/optimized model format (no ONNX,
+OpenVINO, TensorRT, etc. — see Deliverable 5 status above). The model
+served is the **pretrained** `yolo26n-pose` checkpoint; the custom
+`MMFIT_CUSTOM_V1` training run did not produce a checkpoint, so no
+custom-trained weights are deployed anywhere in this system.
+
+Request flow:
+
+```
+Browser frontend
+  -> FastAPI (POST /analyze)
+  -> FORMORA CV pipeline (cv_engine)
+  -> YOLO26n-pose (pretrained)
+  -> tracking -> geometry -> rep counting -> form analysis
+  -> JSON response
+  -> frontend renders results
+```
+
+**Why FastAPI** (over Streamlit or Gradio, the rubric's other named
+options):
+
+1. It exposes the real CV pipeline through a clean, typed HTTP API
+   (`GET /health`, `POST /analyze`) rather than coupling inference to a
+   specific UI framework's execution model.
+2. It supports multipart video uploads directly (`UploadFile`), which is
+   the natural fit for FORMORA's input — a video file, not a form of
+   simple text/number widgets.
+3. It returns structured JSON results, which a hand-built frontend can
+   render however it needs to — Streamlit/Gradio instead couple the
+   result directly to their own UI components.
+4. It keeps the inference backend cleanly separate from the presentation
+   layer, so the same `/analyze` endpoint could serve any future client
+   (this frontend, a mobile app, another script) without change.
+5. It is lightweight and integrates directly with the existing Python
+   `cv_engine` package with no framework-specific rewrapping of the
+   pipeline.
+
+This was verified working end-to-end via real browser tests (not
+mocked) — see `evidence/phase_05_deployment/`.
+
 ## Frontend
 
 A single, dependency-free HTML/CSS/JS page
@@ -237,6 +281,20 @@ full decision history, including every honest course-correction along
 the way (calibration bugs found and fixed, a data-access blocker
 conclusively verified and worked around legitimately, a training run
 halted for submission-readiness rather than let run unsupervised).
+
+## Training Program
+
+Program:
+Computer Vision for Developers with Ultralytics
+
+Training provider:
+SDAIA Academy
+
+SDAIA Academy: [https://github.com/SDAIAAcademy](https://github.com/SDAIAAcademy)
+
+This project was built as the capstone submission for the above training
+program. Cohort/session dates are not recorded in this repository and are
+omitted here rather than guessed.
 
 ## License
 

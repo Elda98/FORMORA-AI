@@ -7,10 +7,13 @@
 # Session-level split (never frame-level) -- exact session IDs in
 # data/datasets/mmfit/manifests/split_manifest.json.
 
-path: D:/FORMORA AI/data/datasets/mmfit/processed
-train: images/train
-val: images/val
-test: images/test
+# No top-level `path:` -- train/val/test below are resolved by Ultralytics
+# relative to THIS FILE's own directory (verified: does not depend on any
+# machine-specific Ultralytics datasets_dir setting, unlike a relative
+# `path:` value would). Portable across machines/clones without editing.
+train: ./processed/images/train
+val: ./processed/images/val
+test: ./processed/images/test
 
 # Keypoints -- COCO-17, matching cv_engine/formora_cv/inference/keypoints.py::COCO_KEYPOINT_NAMES
 # and the installed Ultralytics package's own coco-pose.yaml exactly.

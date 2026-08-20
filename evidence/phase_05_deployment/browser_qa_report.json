@@ -1,0 +1,17 @@
+{
+  "results": {
+    "reached_results": true,
+    "rep_count_text": "2",
+    "rep_sub_text": "all 2 analyzed",
+    "form_score_text": "88.5",
+    "form_score_sub_text": "out of 100 \u00b7 project-defined metric",
+    "focus_wrap_text": "PRIMARY FOCUS\n\nTry to keep your torso position more consistent through the movement. Peak torso deviation was 37 deg from your standing baseline, beyond the 30 deg target.",
+    "metrics_wrap_text": "Depth\n100 / 100\nKnee Alignment\n100 / 100\nTorso Control\n66 / 100\nSymmetry\nNOT ASSESSABLE\nConsistency\nNOT ASSESSABLE",
+    "meta_row_text": "576 frames\n25 fps source\n640\u00d7480 resolution\n40.2s processing time\n99% mean confidence",
+    "broken_images": []
+  },
+  "console_messages": [
+    "[error] Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed_requests": []
+}
