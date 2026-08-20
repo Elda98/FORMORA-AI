@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 
 from formora_cv.config.form_config import FormConfig
@@ -18,6 +20,13 @@ TEST_CONFIG = FormConfig(
     symmetry_good_fraction=0.8,
     min_reps_for_consistency=3,
 )
+
+# Symmetry defaults to NOT_ASSESSABLE (camera-view reliability gate — see
+# form/metrics.py::measure_symmetry). Tests exercising the underlying
+# dual-visibility measurement mechanics opt into a hypothetical
+# verified-reliable view explicitly; the default-gated behavior itself is
+# covered separately below.
+RELIABLE_VIEW_CONFIG = dataclasses.replace(TEST_CONFIG, symmetry_camera_view_reliable=True)
 
 
 def _kp(x, y, conf=0.9):
@@ -195,22 +204,54 @@ def test_measure_symmetry_not_assessable_when_single_side_only():
             torso_angle=5.0, knee_angle=100.0, knee_angle_side="left", knee_angle_quality=None, depth_signal=None,
         )
     frames = [_frame(i, signals=one_sided_signals(), phase=SquatPhase.BOTTOM) for i in range(10)]
-    result = m.measure_symmetry(frames, TEST_CONFIG)
+    result = m.measure_symmetry(frames, RELIABLE_VIEW_CONFIG)
     assert result.validity == MetricValidity.NOT_ASSESSABLE
     assert result.value is None
 
 
-def test_measure_symmetry_assessable_with_both_sides_visible():
+def test_measure_symmetry_assessable_with_both_sides_visible_on_reliable_view():
+    # Opts into a hypothetical verified-reliable camera view to exercise the
+    # underlying dual-visibility measurement mechanics in isolation from the
+    # default gate (tested separately below).
     frames = [_frame(i, signals=_signals(left_knee=100.0, right_knee=105.0), phase=SquatPhase.BOTTOM) for i in range(10)]
-    result = m.measure_symmetry(frames, TEST_CONFIG)
+    result = m.measure_symmetry(frames, RELIABLE_VIEW_CONFIG)
     assert result.validity in (MetricValidity.VALID, MetricValidity.LOW_CONFIDENCE)
     assert result.value == pytest.approx(5.0)
 
 
 def test_measure_symmetry_no_movement_frames_not_assessable():
     frames = [_frame(i, signals=_signals(), phase=SquatPhase.STANDING) for i in range(5)]
+    result = m.measure_symmetry(frames, RELIABLE_VIEW_CONFIG)
+    assert result.validity == MetricValidity.NOT_ASSESSABLE
+
+
+# --- symmetry camera-view reliability gate (Phase 3 corrective pass) ---
+
+
+def test_measure_symmetry_not_assessable_by_default_even_with_full_dual_side_visibility():
+    """Regression test for the corrective-pass finding: passing the
+    dual-side-visibility check is NOT sufficient for symmetry to be
+    trustworthy on the default (side/near-side) camera-view assumption.
+    With TEST_CONFIG's default symmetry_camera_view_reliable=False, even
+    perfect dual-side visibility must stay NOT_ASSESSABLE."""
+    frames = [_frame(i, signals=_signals(left_knee=100.0, right_knee=105.0), phase=SquatPhase.BOTTOM) for i in range(10)]
     result = m.measure_symmetry(frames, TEST_CONFIG)
     assert result.validity == MetricValidity.NOT_ASSESSABLE
+    assert result.value is None
+    assert "camera view" in result.detail
+
+
+def test_measure_symmetry_default_gate_reproduces_known_side_view_false_positive_case():
+    """Reproduces the real goblet-squat session finding (docs/FORM_ERROR_ANALYSIS.md
+    §4): ~44 deg left/right knee-angle difference on side-view footage,
+    which the project's own manual review judged physically implausible as
+    genuine bilateral asymmetry. Under the old (pre-corrective-pass) gate,
+    this produced a confident NEEDS_ATTENTION symmetry warning. It must now
+    be NOT_ASSESSABLE by default, never a false-positive warning."""
+    frames = [_frame(i, signals=_signals(left_knee=100.0, right_knee=144.0), phase=SquatPhase.BOTTOM) for i in range(10)]
+    result = m.measure_symmetry(frames, TEST_CONFIG)
+    assert result.validity == MetricValidity.NOT_ASSESSABLE
+    assert result.value is None
 
 
 # --- depth consistency (session-level) ---

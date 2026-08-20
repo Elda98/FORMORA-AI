@@ -134,6 +134,51 @@ def test_aggregate_scores_missing_metric_does_not_drag_score_down():
     assert aggregate_scores(scores, weights) == pytest.approx(100.0)
 
 
+# --- minimum-evidence gate (Phase 3 corrective pass) ---
+
+_FIVE_COMPONENT_NAMES = ("depth", "knee_alignment", "torso_control", "symmetry", "consistency")
+_FIVE_COMPONENT_WEIGHTS = {name: 1.0 for name in _FIVE_COMPONENT_NAMES}
+
+
+def _scores_with_n_assessable(n_valid: int) -> dict[str, float | None]:
+    return {name: (75.0 if i < n_valid else None) for i, name in enumerate(_FIVE_COMPONENT_NAMES)}
+
+
+@pytest.mark.parametrize("n_valid", [5, 4, 3])
+def test_aggregate_scores_minimum_evidence_gate_met_returns_numeric_score(n_valid):
+    result = aggregate_scores(
+        _scores_with_n_assessable(n_valid), _FIVE_COMPONENT_WEIGHTS, minimum_assessable_components=3
+    )
+    assert result == pytest.approx(75.0)
+
+
+@pytest.mark.parametrize("n_valid", [2, 1, 0])
+def test_aggregate_scores_minimum_evidence_gate_not_met_returns_not_available(n_valid):
+    result = aggregate_scores(
+        _scores_with_n_assessable(n_valid), _FIVE_COMPONENT_WEIGHTS, minimum_assessable_components=3
+    )
+    assert result is None  # NOT_AVAILABLE — not 0, not a partial average
+
+
+def test_aggregate_scores_minimum_evidence_gate_is_evidence_sufficiency_not_a_penalty():
+    # Below the gate, the result is None (NOT_AVAILABLE) -- the individual
+    # assessable components are never silently converted into a 0 or
+    # averaged down; they simply aren't enough evidence to report a number.
+    below_gate = aggregate_scores(_scores_with_n_assessable(2), _FIVE_COMPONENT_WEIGHTS, minimum_assessable_components=3)
+    at_gate = aggregate_scores(_scores_with_n_assessable(3), _FIVE_COMPONENT_WEIGHTS, minimum_assessable_components=3)
+    assert below_gate is None
+    assert at_gate == pytest.approx(75.0)  # same per-component value as below_gate would have averaged to
+
+
+def test_aggregate_scores_default_minimum_preserves_prior_single_metric_behavior():
+    # Default minimum_assessable_components=1 keeps "any one assessable
+    # metric produces a score" for callers that don't opt into the gate —
+    # matches test_aggregate_scores_single_valid_metric above.
+    scores = {"depth": 80.0, "knee_alignment": None, "torso_control": None, "symmetry": None, "consistency": None}
+    weights = {"depth": 1.0, "knee_alignment": 1.0, "torso_control": 1.0, "symmetry": 1.0, "consistency": 1.0}
+    assert aggregate_scores(scores, weights) == pytest.approx(80.0)
+
+
 # --- feedback.py ---
 
 
