@@ -54,6 +54,14 @@ data/datasets/evaluation/*
 !data/datasets/raw/.gitkeep
 !data/datasets/processed/.gitkeep
 !data/datasets/evaluation/.gitkeep
+# MM-Fit prepared dataset (Phase 4B): extracted images/labels are large,
+# regenerable via scripts/prepare_mmfit_dataset.py -- excluded. Manifests
+# (small CSV/JSON, real provenance/split/statistics records) and the
+# dataset YAML ARE tracked, same "metadata always tracked" convention as
+# the rest of this file.
+data/datasets/mmfit/raw/*
+data/datasets/mmfit/processed/*
+!data/datasets/mmfit/raw/.gitkeep
 # metadata (manifests, credits, license notes) IS tracked — only raw binaries above are excluded
 
 # --- Model weights (large binaries; see docs/EVIDENCE_MATRIX.md for how results are evidenced instead) ---
