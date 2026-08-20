@@ -1,0 +1,3 @@
+split,listed_in_txt,label_files_on_disk,image_files_on_disk
+val2017,2346,2346,5000
+train2017,56599,56599,0

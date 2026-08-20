@@ -1,0 +1,28 @@
+{
+  "experiment_id": "phase4a-baseline-yolo26n-pose-coco-val2017",
+  "timestamp_utc": "2026-08-20T06:04:28.103824+00:00",
+  "model_checkpoint": "models/pretrained/yolo26n-pose.pt",
+  "dataset": "COCO-Pose val2017 (2346 images), license CC BY 4.0",
+  "dataset_source": "http://images.cocodataset.org/zips/val2017.zip + Ultralytics coco2017labels-pose.zip",
+  "ultralytics_version": "8.4.122",
+  "torch_version": "2.12.0+cpu",
+  "python_version": "3.14.4",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "device": "cpu",
+  "hardware": "Intel Iris Xe (integrated GPU, unused), CPU-only PyTorch, 16 GB RAM",
+  "random_seed": "not applicable -- inference/validation only, no stochastic training step this phase",
+  "eval_config": {
+    "data": "coco-pose.yaml",
+    "split": "val",
+    "imgsz": 640,
+    "device": "cpu",
+    "plots": true,
+    "save_json": false,
+    "verbose": true,
+    "project": "D:\\FORMORA AI\\runs\\phase_04_baseline",
+    "name": "yolo26n_pose_coco_val2017"
+  },
+  "git_commit": "477387583566ab5133de425901ef492c0453d28f",
+  "git_branch": "master",
+  "git_dirty": true
+}
