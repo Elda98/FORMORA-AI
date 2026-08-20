@@ -69,7 +69,14 @@ and the `docs/PHASE_*.md` results documents.
   API returns structured analysis JSON; annotated-video generation exists
   in the CV pipeline and notebooks but is not wired into the live
   `/analyze` response in this submission, due to time constraints — a
-  disclosed scope cut, not a hidden gap).
+  disclosed scope cut, not a hidden gap). This IS a real, executed
+  capture → process → write pipeline, not just source code: real
+  `cv2.VideoWriter` output MP4s were produced end-to-end in
+  `notebooks/02_video_pose_tracking.ipynb` (e.g.
+  `data/media/processed/squat_kettlebell_goblet_annotated.mp4`, real
+  annotated frames also captured as stills in
+  `evidence/phase_02_movement/annotated_representative_frames.jpg`) — only
+  the live-API wiring, not the underlying capability, is the scope cut.
 - No authentication, no persistence/database, no deployment beyond local
   — this is a local capstone demo, not a production service.
 
